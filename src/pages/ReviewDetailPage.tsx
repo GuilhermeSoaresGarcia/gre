@@ -128,26 +128,28 @@ export const ReviewDetailPage: React.FC = () => {
           </div>
         </aside>
 
-        <article className={`retro-card ${styles.articleCard}`}>
-          <header className={styles.articleHeader}>
-            <div className={styles.headerTopRow}>
-              <StarRating value={review.rating} showScore={true} />
-              {review.publishedAt && (
-                <span className={styles.publishedDate}>
-                  Published {new Date(review.publishedAt).toLocaleDateString()}
-                </span>
+        <div className={styles.rightColumn}>
+          <article className={`retro-card ${styles.articleCard}`}>
+            <header className={styles.articleHeader}>
+              <div className={styles.headerTopRow}>
+                <StarRating value={review.rating} showScore={true} />
+                {review.publishedAt && (
+                  <span className={styles.publishedDate}>
+                    Published {new Date(review.publishedAt).toLocaleDateString()}
+                  </span>
+                )}
+              </div>
+              <h1 className={styles.articleTitle}>{review.title}</h1>
+              {review.summary && (
+                <p className={styles.articleSubtitle}>{review.summary}</p>
               )}
-            </div>
-            <h1 className={styles.articleTitle}>{review.title}</h1>
-            {review.summary && (
-              <p className={styles.articleSubtitle}>{review.summary}</p>
-            )}
-          </header>
+            </header>
 
-          <div className={styles.markdownBody}>
-            <ReactMarkdown>{review.content || ''}</ReactMarkdown>
-          </div>
-        </article>
+            <div className={styles.markdownBody}>
+              <ReactMarkdown>{review.content || ''}</ReactMarkdown>
+            </div>
+          </article>
+        </div>
       </div>
     </div>
   )
