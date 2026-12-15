@@ -1,20 +1,24 @@
-:root[data-theme="dark"] {
-  --bg-base: #111217;
-  --bg-surface: #191b22;
-  --bg-elevated: #222530;
-  --text-primary: #ece8e1;
-  --text-muted: #9ca3af;
-  --accent-primary: #8b72ff;
-  --accent-secondary: #38bdf8;
-  --accent-score: #f59e0b;
-  --border-subtle: #2e3240;
-  --shadow-hard: 3px 3px 0px #090a0d;
-  --radius-sm: 3px;
-  --font-display: 'Space Grotesk', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
-  --font-body: 'Inter', sans-serif;
+html {
+  font-size: 14px;
+}
 
-  /* Overwrite Pico CSS variables for seamless retro integration */
+:root[data-theme="dark"] {
+  --bg-base: #0f1115;
+  --bg-surface: #161920;
+  --bg-elevated: #1e222b;
+  --text-primary: #e4e4e7;
+  --text-muted: #9ca3af;
+  --accent-primary: #60a5fa;
+  --accent-secondary: #93c5fd;
+  --accent-score: #eab308;
+  --border-subtle: #262a35;
+  --shadow-hard: none;
+  --radius-sm: 6px;
+  --font-display: 'Inter', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* Overwrite Pico CSS variables for compact dark editorial integration */
   --pico-background-color: var(--bg-base);
   --pico-card-background-color: var(--bg-surface);
   --pico-card-section-background-color: var(--bg-elevated);
@@ -23,11 +27,12 @@
   --pico-primary: var(--accent-primary);
   --pico-primary-background: var(--accent-primary);
   --pico-primary-border: var(--accent-primary);
-  --pico-primary-hover: #9d88ff;
-  --pico-primary-hover-background: #9d88ff;
+  --pico-primary-hover: #93c5fd;
+  --pico-primary-hover-background: #93c5fd;
   --pico-border-color: var(--border-subtle);
   --pico-font-family: var(--font-body);
   --pico-font-weight: 400;
+  --pico-typography-spacing-vertical: 0.75rem;
 }
 
 body {
@@ -39,6 +44,21 @@ body {
   min-height: 100vh;
 }
 
+h1 {
+  font-size: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+h2 {
+  font-size: 1.2rem;
+  margin-bottom: 0.4rem;
+}
+
+h3 {
+  font-size: 1.05rem;
+  margin-bottom: 0.3rem;
+}
+
 h1, h2, h3, h4, h5, h6, th {
   font-family: var(--font-display);
   letter-spacing: -0.02em;
@@ -48,35 +68,36 @@ code, pre, kbd, samp, .mono {
   font-family: var(--font-mono);
 }
 
-/* Retro Console Card / Container Styling Helpers */
-.retro-card {
+/* Minimalistic Editorial Card / Container Styling Helpers */
+.editorial-card, .retro-card {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-hard);
-  padding: 1.25rem;
+  padding: 1rem;
 }
 
-.retro-button {
+.editorial-button, .retro-button {
   font-family: var(--font-display);
   background-color: var(--bg-elevated);
   color: var(--text-primary);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-hard);
-  padding: 0.5rem 1rem;
-  font-weight: 600;
+  padding: 0.4rem 0.85rem;
+  font-weight: 500;
   cursor: pointer;
-  transition: transform 0.1s ease, background-color 0.1s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.retro-button:hover {
+.editorial-button:hover, .retro-button:hover {
   background-color: var(--accent-primary);
-  color: #111217;
+  color: #0f1115;
   border-color: var(--accent-primary);
 }
 
-.retro-button:active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0px #090a0d;
+.editorial-button:active, .retro-button:active {
+  background-color: #3b82f6;
 }
+
+

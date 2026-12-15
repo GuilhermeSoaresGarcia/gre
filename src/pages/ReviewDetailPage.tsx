@@ -108,6 +108,7 @@ export const ReviewDetailPage: React.FC = () => {
                   </div>
                 </div>
               )}
+
               {review.playedIn && (
                 <div className={styles.metaItem}>
                   <Gamepad2 size={15} className={styles.metaIcon} />
@@ -138,6 +139,9 @@ export const ReviewDetailPage: React.FC = () => {
               )}
             </div>
             <h1 className={styles.articleTitle}>{review.title}</h1>
+            {review.summary && (
+              <p className={styles.articleSubtitle}>{review.summary}</p>
+            )}
           </header>
 
           <div className={styles.markdownBody}>

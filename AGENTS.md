@@ -4,7 +4,7 @@
 - **Framework:** React 19 + TypeScript + Vite.
 - **Routing:** `react-router-dom` (v7+).
 - **Authentication:** `@supabase/supabase-js` (Supabase Auth). Sends `Authorization: Bearer <access_token>` to the Spring Boot backend for admin routes.
-- **Styling:** Strictly **CSS Modules (`*.module.css`)** + **Pico CSS (`@picocss/pico`)** for clean semantic HTML defaults. **Never use Tailwind CSS.**
+- **Styling:** Strictly **CSS Modules (`*.module.css`)** + **Pico CSS (`@picocss/pico`)** for clean semantic HTML defaults with a **compact, eye-friendly Dark Minimalist theme** (soft matte dark surfaces `#0f1115` base, `#161920` surface, `#1e222b` elevated; primary text `#e4e4e7`, muted text `#9ca3af`; calm slate-blue accent `#60a5fa`, warm gold score stars `#eab308`; hairline borders `#262a35`, flat cards with zero drop-shadows). **Never use Tailwind CSS.**
 - **Content Rendering:** `react-markdown` for rendering review body content, plus `lucide-react` for icons.
 
 ## Backend API Contract (`grb`)
@@ -28,3 +28,5 @@
   - `pages/` (public pages + protected `/admin/*` pages)
 - Strict TypeScript: define explicit interfaces for all API requests and responses; avoid `any`.
 - Keep components focused and modular; place component styles in `ComponentName.module.css`.
+
+

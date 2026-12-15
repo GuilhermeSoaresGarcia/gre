@@ -1,28 +1,28 @@
 .container {
-  max-width: 1200px;
+  max-width: 920px;
   margin: 0 auto;
-  padding: 2rem 1.5rem;
+  padding: 2rem 1rem;
   width: 100%;
   box-sizing: border-box;
 }
 
 .navBackWrapper {
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.25rem;
 }
 
 .backLink {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.3rem;
   font-family: var(--font-display);
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   color: var(--text-muted);
   text-decoration: none;
   transition: color 0.15s ease;
 }
 
 .backLink:hover {
-  color: var(--accent-primary);
+  color: var(--text-primary);
 }
 
 .heroCard {
@@ -30,11 +30,11 @@
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-hard);
-  padding: 2rem;
+  padding: 1.75rem;
   display: flex;
-  gap: 2rem;
+  gap: 1.5rem;
   align-items: center;
-  margin-bottom: 3rem;
+  margin-bottom: 2rem;
 }
 
 @media (max-width: 768px) {
@@ -45,8 +45,8 @@
 }
 
 .coverBox {
-  width: 220px;
-  height: 280px;
+  width: 140px;
+  height: 180px;
   background-color: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
@@ -70,32 +70,32 @@
 .heroInfo {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.75rem;
   flex-grow: 1;
 }
 
 .badgeRow {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: 0.5rem;
 }
 
 .metaBadge {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.3rem;
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   background-color: var(--bg-elevated);
   color: var(--text-muted);
   border: 1px solid var(--border-subtle);
-  padding: 0.25rem 0.6rem;
+  padding: 0.2rem 0.5rem;
   border-radius: var(--radius-sm);
 }
 
 .gameTitle {
   font-family: var(--font-display);
-  font-size: 2.25rem;
+  font-size: 1.8rem;
   font-weight: 700;
   margin: 0;
   letter-spacing: -0.02em;
@@ -104,99 +104,108 @@
 .metadataSections {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  margin-top: 0.5rem;
+  gap: 0.6rem;
+  margin-top: 0.25rem;
 }
 
 .metaGroup {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.6rem;
   flex-wrap: wrap;
 }
 
 .metaLabel {
   display: flex;
   align-items: center;
-  gap: 0.3rem;
+  gap: 0.25rem;
   font-family: var(--font-display);
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: 0.8rem;
+  font-weight: 500;
   color: var(--text-muted);
 }
 
 .pillList {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
+  gap: 0.3rem;
 }
 
 .pill {
   font-family: var(--font-display);
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   background-color: var(--bg-elevated);
   color: var(--text-primary);
   border: 1px solid var(--border-subtle);
-  padding: 0.2rem 0.55rem;
+  padding: 0.15rem 0.45rem;
   border-radius: var(--radius-sm);
 }
 
 .reviewsSection {
-  margin-bottom: 3rem;
+  margin-bottom: 2rem;
 }
 
 .sectionHeader {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 1.25rem;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
 }
 
 .sectionHeader h2 {
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: 1.2rem;
   margin: 0;
+  font-weight: 600;
 }
 
 .sectionIcon {
-  color: var(--accent-primary);
+  color: var(--text-muted);
 }
 
 .emptyReviewsCard {
   text-align: center;
-  padding: 2.5rem;
+  padding: 2rem;
   color: var(--text-muted);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
 }
 
 .reviewsGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0.85rem;
 }
 
 .reviewCard {
   display: flex;
   flex-direction: column;
-  padding: 1.5rem !important;
+  padding: 1rem !important;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
 }
 
 .reviewCardTop {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.5rem;
 }
 
 .reviewDate {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   color: var(--text-muted);
 }
 
 .reviewTitle {
   font-family: var(--font-display);
-  font-size: 1.2rem;
-  margin: 0 0 0.75rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 0 0 0.5rem;
 }
 
 .reviewTitle a {
@@ -205,14 +214,14 @@
 }
 
 .reviewTitle a:hover {
-  color: var(--accent-primary);
+  color: var(--accent-secondary);
 }
 
 .reviewBodySnippet {
   color: var(--text-muted);
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   line-height: 1.5;
-  margin: 0 0 1.25rem;
+  margin: 0 0 1rem;
   flex-grow: 1;
 }
 
@@ -221,24 +230,30 @@
   align-items: center;
   justify-content: space-between;
   border-top: 1px solid var(--border-subtle);
-  padding-top: 0.85rem;
-  font-size: 0.8rem;
+  padding-top: 0.75rem;
+  font-size: 0.75rem;
   color: var(--text-muted);
 }
 
 .playedIn a {
-  color: var(--accent-secondary);
+  color: var(--text-primary);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  padding: 0.1rem 0.4rem;
+  border-radius: var(--radius-sm);
   text-decoration: none;
+  font-size: 0.7rem;
+  font-weight: 500;
 }
 
 .playedIn a:hover {
-  text-decoration: underline;
+  background-color: var(--border-subtle);
 }
 
 .readMoreLink {
   font-family: var(--font-display);
-  font-weight: 600;
-  color: var(--accent-primary);
+  font-weight: 500;
+  color: var(--text-primary);
   text-decoration: none;
 }
 
@@ -247,10 +262,13 @@
 }
 
 .errorBox {
-  background-color: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  background-color: rgba(239, 68, 68, 0.05);
+  border: 1px solid rgba(239, 68, 68, 0.2);
   color: #ef4444;
-  padding: 2rem;
+  padding: 1.25rem;
   border-radius: var(--radius-sm);
   text-align: center;
+  font-size: 0.9rem;
 }
+
+
