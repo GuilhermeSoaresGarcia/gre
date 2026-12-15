@@ -9,9 +9,10 @@
 - [x] Implemented Typed API Client (`src/api/client.ts` & `src/api/endpoints.ts`) with Bearer auth support & JSON error parsing
 - [x] Implemented Authentication Context (`src/api/supabase.ts`, `src/context/AuthContext.tsx`, and `src/components/ProtectedRoute.tsx`) supporting Supabase Auth and dev admin quick-login bypass
 - [x] Implemented reusable Half-Star Rating Component (`src/components/StarRating.tsx` + `StarRating.module.css`) with read-only & interactive hover/click picker modes and monospace numeric readout (`4.5 / 5`)
+- [x] Wired up React Router in `App.tsx` with persistent `Navbar`, `LoginPage`, and public reader pages (`HomePage`, `ReviewDetailPage`, `GamesCatalogPage`, `GameDetailPage`) using CSS Modules (`*.module.css`) and retro theme styling
 
 ## Next Steps
-- [ ] Build public reader pages (Home / Published Reviews feed, Review Detail page with Markdown + PlayEnvironment link, Game Detail page)
 - [ ] Build Admin Dashboard (`/admin` — manage Reviews with Base64 image uploader, Games, Publishers, Genres, Platforms, and PlayEnvironments)
 - [ ] Deploy to Vercel and add Vercel URL to `CORS_ALLOWED_ORIGINS` on Render
+
 

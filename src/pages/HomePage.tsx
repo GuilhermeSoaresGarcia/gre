@@ -1,0 +1,136 @@
+import React, { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { reviewsApi, gamesApi, genresApi, platformsApi, getImageUrl } from '../api/endpoints'
+import type { Review, Game } from '../types/api'
+import { StarRating } from '../components/StarRating'
+import { Gamepad2, Calendar, ExternalLink, Sparkles, BookOpen } from 'lucide-react'
+import styles from './HomePage.module.css'
+
+export const HomePage: React.FC = () => {
+  const [reviews, setReviews] = useState<Review[]>([])
+  const [games, setGames] = useState<Game[]>([])
+  const [isLoading, setIsLoading] = useState<boolean>(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    async function loadData() {
+      try {
+        setIsLoading(true)
+        const [rData, gData, genData, platData] = await Promise.all([
+          reviewsApi.getAll(),
+          gamesApi.getAll(),
+          genresApi.getAll(),
+          platformsApi.getAll(),
+        ])
+        setReviews(rData)
+        setGames(gData)
+        void genData
+        void platData
+      } catch (err: unknown) {
+        setError(err instanceof Error ? err.message : 'Failed to load archive.')
+      } finally {
+        setIsLoading(false)
+      }
+    }
+    loadData()
+  }, [])
+
+  const gameMap = new Map<number, Game>()
+  games.forEach((game) => gameMap.set(game.id, game))
+
+  return (
+    <div className={styles.homeContainer}>
+      <section className={styles.heroSection}>
+        <div className={styles.heroContent}>
+          <div className={styles.heroBadge}>
+            <Sparkles size={14} className={styles.badgeIcon} />
+            <span>RETRO & MODERN CRITICAL ARCHIVE</span>
+          </div>
+          <h1 className={styles.heroTitle}>GAME REVIEW // ARCHIVE</h1>
+          <p className={styles.heroSubtitle}>
+            Impartial analysis, deep-dive retrospective critiques, and hardware play environment records.
+          </p>
+        </div>
+      </section>
+
+      <section className={styles.feedSection}>
+        {isLoading ? (
+          <div className={styles.stateMessage}><p aria-busy="true">Loading reviews archive...</p></div>
+        ) : error ? (
+          <div className={styles.errorBox}><p>{error}</p></div>
+        ) : reviews.length === 0 ? (
+          <div className={styles.stateMessage}>
+            <BookOpen size={48} className={styles.emptyIcon} />
+            <h2>No reviews found</h2>
+          </div>
+        ) : (
+          <div className={styles.reviewsGrid}>
+            {reviews.map((review) => {
+              const game = gameMap.get(review.gameId)
+              const coverImgId = game?.coverImageId
+              const releaseYear = game?.releaseYear
+
+              return (
+                <article key={review.id} className={`retro-card ${styles.reviewCard}`}>
+                  <div className={styles.cardCoverWrapper}>
+                    {coverImgId ? (
+                      <img src={getImageUrl(coverImgId)} alt={review.gameTitle} className={styles.coverImage} loading="lazy" />
+                    ) : (
+                      <div className={styles.coverPlaceholder}><Gamepad2 size={32} /></div>
+                    )}
+                    <div className={styles.ratingBadge}>
+                      <StarRating value={review.rating} showScore={true} />
+                    </div>
+                  </div>
+
+                  <div className={styles.cardBody}>
+                    <div className={styles.cardMetaTop}>
+                      <Link to={`/games/${game?.slug || review.gameSlug}`} className={styles.gameTitleLink}>
+                        {review.gameTitle}
+                      </Link>
+                      {releaseYear && <span className={styles.releaseYear}>({releaseYear})</span>}
+                    </div>
+
+                    <h2 className={styles.reviewTitle}>
+                      <Link to={`/reviews/${review.id}`}>{review.title}</Link>
+                    </h2>
+
+                    <p className={styles.reviewSummary}>
+                      {review.body.length > 180 ? `${review.body.substring(0, 180)}...` : review.body}
+                    </p>
+
+                    <div className={styles.cardFooter}>
+                      <div className={styles.footerLeft}>
+                        {review.playedIn && (
+                          <span className={styles.playedInWrapper}>
+                            <span className={styles.playedInLabel}>Played on:</span>
+                            {review.playedIn.url ? (
+                              <a href={review.playedIn.url} target="_blank" rel="noopener noreferrer" className={styles.playedInLink}>
+                                {review.playedIn.name} <ExternalLink size={12} />
+                              </a>
+                            ) : (
+                              <span className={styles.playedInText}>{review.playedIn.name}</span>
+                            )}
+                          </span>
+                        )}
+                      </div>
+                      <div className={styles.footerRight}>
+                        {review.publishedAt && (
+                          <span className={styles.dateReadout}>
+                            <Calendar size={13} />
+                            {new Date(review.publishedAt).toLocaleDateString()}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              )
+            })}
+          </div>
+        )}
+      </section>
+    </div>
+  )
+}
+
