@@ -1,0 +1,82 @@
+:root[data-theme="dark"] {
+  --bg-base: #111217;
+  --bg-surface: #191b22;
+  --bg-elevated: #222530;
+  --text-primary: #ece8e1;
+  --text-muted: #9ca3af;
+  --accent-primary: #8b72ff;
+  --accent-secondary: #38bdf8;
+  --accent-score: #f59e0b;
+  --border-subtle: #2e3240;
+  --shadow-hard: 3px 3px 0px #090a0d;
+  --radius-sm: 3px;
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-body: 'Inter', sans-serif;
+
+  /* Overwrite Pico CSS variables for seamless retro integration */
+  --pico-background-color: var(--bg-base);
+  --pico-card-background-color: var(--bg-surface);
+  --pico-card-section-background-color: var(--bg-elevated);
+  --pico-color: var(--text-primary);
+  --pico-muted-color: var(--text-muted);
+  --pico-primary: var(--accent-primary);
+  --pico-primary-background: var(--accent-primary);
+  --pico-primary-border: var(--accent-primary);
+  --pico-primary-hover: #9d88ff;
+  --pico-primary-hover-background: #9d88ff;
+  --pico-border-color: var(--border-subtle);
+  --pico-font-family: var(--font-body);
+  --pico-font-weight: 400;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+
+h1, h2, h3, h4, h5, h6, th {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+code, pre, kbd, samp, .mono {
+  font-family: var(--font-mono);
+}
+
+/* Retro Console Card / Container Styling Helpers */
+.retro-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-hard);
+  padding: 1.25rem;
+}
+
+.retro-button {
+  font-family: var(--font-display);
+  background-color: var(--bg-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-hard);
+  padding: 0.5rem 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.1s ease, background-color 0.1s ease;
+}
+
+.retro-button:hover {
+  background-color: var(--accent-primary);
+  color: #111217;
+  border-color: var(--accent-primary);
+}
+
+.retro-button:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px #090a0d;
+}
