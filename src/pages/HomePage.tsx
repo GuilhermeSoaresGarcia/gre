@@ -96,7 +96,9 @@ export const HomePage: React.FC = () => {
                     </h2>
 
                     <p className={styles.reviewSummary}>
-                      {review.body.length > 180 ? `${review.body.substring(0, 180)}...` : review.body}
+                      {review.summary
+                        ? (review.summary.length > 180 ? `${review.summary.substring(0, 180)}...` : review.summary)
+                        : (review.content?.length > 180 ? `${review.content.substring(0, 180)}...` : (review.content || ''))}
                     </p>
 
                     <div className={styles.cardFooter}>
@@ -133,4 +135,3 @@ export const HomePage: React.FC = () => {
     </div>
   )
 }
-

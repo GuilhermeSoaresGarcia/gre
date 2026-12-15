@@ -56,7 +56,8 @@ export interface Game {
   genres: Genre[]
   originalPlatforms: Platform[]
   releaseYear?: number
-  coverImageId?: number
+  coverImageId?: number | null
+  coverImageUrl?: string | null
   createdAt?: string
   updatedAt?: string
 }
@@ -68,6 +69,7 @@ export interface GameRequest {
   originalPlatformIds?: number[]
   releaseYear?: number
   coverImageId?: number | null
+  coverImageUrl?: string | null
 }
 
 export interface Review {
@@ -77,7 +79,8 @@ export interface Review {
   gameSlug: string
   rating: number // 1 to 10 integer representing 0.5 to 5.0 stars
   title: string
-  body: string
+  summary?: string
+  content: string
   playedIn: PlayEnvironment | null
   published: boolean
   publishedAt?: string | null
@@ -89,7 +92,8 @@ export interface ReviewRequest {
   gameId: number
   rating: number
   title: string
-  body: string
+  summary?: string
+  content: string
   playedInId?: number | null
   published?: boolean
 }
