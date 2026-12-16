@@ -40,6 +40,11 @@
   color: var(--accent-score);
 }
 
+.brandLogo{
+  height: auto;
+  width: 30rem;
+}
+
 .heroTitle {
   font-family: var(--font-display);
   font-size: 1.8rem;

@@ -45,8 +45,7 @@ export const HomePage: React.FC = () => {
           <div className={styles.heroBadge}>
             <Sparkles size={14} className={styles.badgeIcon} />
             <span>ARQUIVO DE CRÍTICAS RETRÔ & MODERNAS</span>
-          </div>
-          <h1 className={styles.heroTitle}>GAME REVIEW // ARCHIVE</h1>
+          </div>          
           <p className={styles.heroSubtitle}>
             Análises imparciais, retrospectivas profundas e registros de ambientes de hardware de jogo.
           </p>
