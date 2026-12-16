@@ -26,7 +26,7 @@ export const ReviewDetailPage: React.FC = () => {
           setGame(g)
         }
       } catch (err: unknown) {
-        setError(err instanceof Error ? err.message : 'Failed to load review.')
+        setError(err instanceof Error ? err.message : 'Falha ao carregar a análise.')
       } finally {
         setIsLoading(false)
       }
@@ -35,16 +35,16 @@ export const ReviewDetailPage: React.FC = () => {
   }, [id])
 
   if (isLoading) {
-    return <div className={styles.container}><p aria-busy="true">Loading review...</p></div>
+    return <div className={styles.container}><p aria-busy="true">Carregando análise...</p></div>
   }
 
   if (error || !review) {
     return (
       <div className={styles.container}>
         <div className={styles.errorBox}>
-          <h2>Review Not Found</h2>
-          <p>{error || 'The requested review does not exist.'}</p>
-          <Link to="/" className="retro-button">← Return to Archive</Link>
+          <h2>Análise Não Encontrada</h2>
+          <p>{error || 'A análise solicitada não existe.'}</p>
+          <Link to="/" className="retro-button">← Retornar ao Arquivo</Link>
         </div>
       </div>
     )
@@ -55,7 +55,7 @@ export const ReviewDetailPage: React.FC = () => {
   return (
     <div className={styles.container}>
       <div className={styles.navBackWrapper}>
-        <Link to="/" className={styles.backLink}><ArrowLeft size={16} /> Back to Reviews</Link>
+        <Link to="/" className={styles.backLink}><ArrowLeft size={16} /> Voltar para Análises</Link>
       </div>
 
       <div className={styles.layout}>
@@ -77,20 +77,20 @@ export const ReviewDetailPage: React.FC = () => {
               {game?.publisher && (
                 <div className={styles.metaItem}>
                   <Building2 size={15} className={styles.metaIcon} />
-                  <div><span className={styles.metaLabel}>Publisher</span><span className={styles.metaValue}>{game.publisher.name}</span></div>
+                  <div><span className={styles.metaLabel}>Publicadora</span><span className={styles.metaValue}>{game.publisher.name}</span></div>
                 </div>
               )}
               {game?.releaseYear && (
                 <div className={styles.metaItem}>
                   <Calendar size={15} className={styles.metaIcon} />
-                  <div><span className={styles.metaLabel}>Release Year</span><span className={styles.metaValue}>{game.releaseYear}</span></div>
+                  <div><span className={styles.metaLabel}>Ano de Lançamento</span><span className={styles.metaValue}>{game.releaseYear}</span></div>
                 </div>
               )}
               {game?.genres && game.genres.length > 0 && (
                 <div className={styles.metaItem}>
                   <Tag size={15} className={styles.metaIcon} />
                   <div>
-                    <span className={styles.metaLabel}>Genres</span>
+                    <span className={styles.metaLabel}>Gêneros</span>
                     <div className={styles.badgeGroup}>
                       {game.genres.map((g) => (<span key={g.id} className={styles.badge}>{g.name}</span>))}
                     </div>
@@ -101,7 +101,7 @@ export const ReviewDetailPage: React.FC = () => {
                 <div className={styles.metaItem}>
                   <Cpu size={15} className={styles.metaIcon} />
                   <div>
-                    <span className={styles.metaLabel}>Platforms</span>
+                    <span className={styles.metaLabel}>Plataformas</span>
                     <div className={styles.badgeGroup}>
                       {game.originalPlatforms.map((p) => (<span key={p.id} className={styles.badge}>{p.name}</span>))}
                     </div>
@@ -113,7 +113,7 @@ export const ReviewDetailPage: React.FC = () => {
                 <div className={styles.metaItem}>
                   <Gamepad2 size={15} className={styles.metaIcon} />
                   <div>
-                    <span className={styles.metaLabel}>Played In</span>
+                    <span className={styles.metaLabel}>Jogado em</span>
                     {review.playedIn.url ? (
                       <a href={review.playedIn.url} target="_blank" rel="noopener noreferrer" className={styles.playedInEnvLink}>
                         {review.playedIn.name} <ExternalLink size={13} />
@@ -135,7 +135,7 @@ export const ReviewDetailPage: React.FC = () => {
                 <StarRating value={review.rating} showScore={true} />
                 {review.publishedAt && (
                   <span className={styles.publishedDate}>
-                    Published {new Date(review.publishedAt).toLocaleDateString()}
+                    Publicado em {new Date(review.publishedAt).toLocaleDateString('pt-BR')}
                   </span>
                 )}
               </div>

@@ -26,7 +26,7 @@ export const GameDetailPage: React.FC = () => {
           setReviews(reviewsData)
         }
       } catch (err: unknown) {
-        setError(err instanceof Error ? err.message : 'Failed to load game details.')
+        setError(err instanceof Error ? err.message : 'Falha ao carregar detalhes do jogo.')
       } finally {
         setIsLoading(false)
       }
@@ -35,16 +35,16 @@ export const GameDetailPage: React.FC = () => {
   }, [slug])
 
   if (isLoading) {
-    return <div className={styles.container}><p aria-busy="true" style={{ textAlign: 'center', padding: '4rem 0' }}>Loading game details...</p></div>
+    return <div className={styles.container}><p aria-busy="true" style={{ textAlign: 'center', padding: '4rem 0' }}>Carregando detalhes do jogo...</p></div>
   }
 
   if (error || !game) {
     return (
       <div className={styles.container}>
         <div className={styles.errorBox}>
-          <h2>Game Not Found</h2>
-          <p>{error || 'The requested game title does not exist in the archive.'}</p>
-          <Link to="/games" className="retro-button" style={{ display: 'inline-block', marginTop: '1rem', textDecoration: 'none' }}>← Return to Games Catalog</Link>
+          <h2>Jogo Não Encontrado</h2>
+          <p>{error || 'O título de jogo solicitado não existe no arquivo.'}</p>
+          <Link to="/games" className="retro-button" style={{ display: 'inline-block', marginTop: '1rem', textDecoration: 'none' }}>← Retornar ao Catálogo de Jogos</Link>
         </div>
       </div>
     )
@@ -53,7 +53,7 @@ export const GameDetailPage: React.FC = () => {
   return (
     <div className={styles.container}>
       <div className={styles.navBackWrapper}>
-        <Link to="/games" className={styles.backLink}><ArrowLeft size={16} /> Back to Games Catalog</Link>
+        <Link to="/games" className={styles.backLink}><ArrowLeft size={16} /> Voltar para o Catálogo de Jogos</Link>
       </div>
 
       <div className={styles.heroCard}>
@@ -80,7 +80,7 @@ export const GameDetailPage: React.FC = () => {
           <div className={styles.metadataSections}>
             {game.genres.length > 0 && (
               <div className={styles.metaGroup}>
-                <span className={styles.metaLabel}><Tag size={13} /> Genres:</span>
+                <span className={styles.metaLabel}><Tag size={13} /> Gêneros:</span>
                 <div className={styles.pillList}>
                   {game.genres.map((g) => (<span key={g.id} className={styles.pill}>{g.name}</span>))}
                 </div>
@@ -89,7 +89,7 @@ export const GameDetailPage: React.FC = () => {
 
             {game.originalPlatforms.length > 0 && (
               <div className={styles.metaGroup}>
-                <span className={styles.metaLabel}><Cpu size={13} /> Platforms:</span>
+                <span className={styles.metaLabel}><Cpu size={13} /> Plataformas:</span>
                 <div className={styles.pillList}>
                   {game.originalPlatforms.map((p) => (<span key={p.id} className={styles.pill}>{p.name}</span>))}
                 </div>
@@ -102,12 +102,12 @@ export const GameDetailPage: React.FC = () => {
       <section className={styles.reviewsSection}>
         <div className={styles.sectionHeader}>
           <BookOpen size={20} className={styles.sectionIcon} />
-          <h2>Reviews for {game.title}</h2>
+          <h2>Análises para {game.title}</h2>
         </div>
 
         {reviews.length === 0 ? (
           <div className={`retro-card ${styles.emptyReviewsCard}`}>
-            <p>No published reviews currently recorded for this title.</p>
+            <p>Nenhuma análise publicada registrada atualmente para este título.</p>
           </div>
         ) : (
           <div className={styles.reviewsGrid}>
@@ -117,7 +117,7 @@ export const GameDetailPage: React.FC = () => {
                   <StarRating value={review.rating} showScore={true} />
                   {review.publishedAt && (
                     <span className={styles.reviewDate}>
-                      {new Date(review.publishedAt).toLocaleDateString()}
+                      {new Date(review.publishedAt).toLocaleDateString('pt-BR')}
                     </span>
                   )}
                 </div>
@@ -135,7 +135,7 @@ export const GameDetailPage: React.FC = () => {
                 <div className={styles.reviewCardFooter}>
                   {review.playedIn && (
                     <span className={styles.playedIn}>
-                      Played on: {review.playedIn.url ? (
+                      Jogado em: {review.playedIn.url ? (
                         <a href={review.playedIn.url} target="_blank" rel="noopener noreferrer">
                           {review.playedIn.name} <ExternalLink size={11} />
                         </a>
@@ -145,7 +145,7 @@ export const GameDetailPage: React.FC = () => {
                     </span>
                   )}
                   <Link to={`/reviews/${review.id}`} className={styles.readMoreLink}>
-                    Read Full Review →
+                    Ler Análise Completa →
                   </Link>
                 </div>
               </article>

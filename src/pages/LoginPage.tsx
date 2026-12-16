@@ -29,7 +29,7 @@ export const LoginPage: React.FC = () => {
       await loginWithSupabase(email, password)
       navigate(fromPath, { replace: true })
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Failed to authenticate with Supabase.'
+      const message = err instanceof Error ? err.message : 'Falha ao autenticar com o Supabase.'
       setError(message)
     } finally {
       setIsSubmitting(false)
@@ -41,7 +41,7 @@ export const LoginPage: React.FC = () => {
       loginAsDevAdmin()
       navigate(fromPath, { replace: true })
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Dev login bypass failed.'
+      const message = err instanceof Error ? err.message : 'Falha no atalho de login de desenvolvedor.'
       setError(message)
     }
   }
@@ -52,15 +52,15 @@ export const LoginPage: React.FC = () => {
         <div className={styles.backLinkWrapper}>
           <Link to="/" className={styles.backLink}>
             <ArrowLeft size={16} />
-            Return to Public Archive
+            Retornar ao Arquivo Público
           </Link>
         </div>
 
         <div className={`retro-card ${styles.loginCard}`}>
           <div className={styles.cardHeader}>
             <ShieldCheck size={32} className={styles.headerIcon} />
-            <h1 className={styles.title}>Console Admin Login</h1>
-            <p className={styles.subtitle}>Enter credentials to access review management</p>
+            <h1 className={styles.title}>Login de Admin do Console</h1>
+            <p className={styles.subtitle}>Insira as credenciais para acessar o gerenciamento de análises</p>
           </div>
 
           {error && (
@@ -75,8 +75,8 @@ export const LoginPage: React.FC = () => {
               <div className={styles.devBypassInfo}>
                 <Zap size={18} className={styles.devIcon} />
                 <div>
-                  <strong>Development Mode Detected</strong>
-                  <p>Bypass Supabase authentication instantly for offline local testing.</p>
+                  <strong>Modo de Desenvolvimento Detectado</strong>
+                  <p>Ignore a autenticação do Supabase instantaneamente para testes locais offline.</p>
                 </div>
               </div>
               <button
@@ -85,18 +85,18 @@ export const LoginPage: React.FC = () => {
                 className={styles.devButton}
               >
                 <Zap size={16} />
-                Quick Dev Admin Login
+                Login Rápido de Dev Admin
               </button>
             </div>
           )}
 
-          {devBypassEnabled && <div className={styles.divider}><span>OR SUPABASE AUTH</span></div>}
+          {devBypassEnabled && <div className={styles.divider}><span>OU AUTENTICAÇÃO SUPABASE</span></div>}
 
           <form onSubmit={handleSubmit} className={styles.form}>
             <div className={styles.inputGroup}>
               <label htmlFor="email">
                 <Mail size={14} />
-                Email Address
+                Endereço de E-mail
               </label>
               <input
                 id="email"
@@ -112,7 +112,7 @@ export const LoginPage: React.FC = () => {
             <div className={styles.inputGroup}>
               <label htmlFor="password">
                 <KeyRound size={14} />
-                Password
+                Senha
               </label>
               <input
                 id="password"
@@ -130,7 +130,7 @@ export const LoginPage: React.FC = () => {
               disabled={isSubmitting}
               className={`retro-button ${styles.submitButton}`}
             >
-              {isSubmitting ? 'Authenticating...' : 'Sign In with Supabase'}
+              {isSubmitting ? 'Autenticando...' : 'Entrar com Supabase'}
             </button>
           </form>
         </div>
@@ -138,3 +138,4 @@ export const LoginPage: React.FC = () => {
     </main>
   )
 }
+

@@ -23,7 +23,7 @@ export const GamesCatalogPage: React.FC = () => {
         void gen
         void plat
       } catch (err: unknown) {
-        setError(err instanceof Error ? err.message : 'Failed to load catalog.')
+        setError(err instanceof Error ? err.message : 'Falha ao carregar o catálogo.')
       } finally {
         setIsLoading(false)
       }
@@ -35,21 +35,21 @@ export const GamesCatalogPage: React.FC = () => {
     <div className={styles.container}>
       <section className={styles.heroSection}>
         <div className={styles.heroContent}>
-          <div className={styles.heroBadge}><Library size={14} /><span>TITLE DIRECTORY</span></div>
-          <h1 className={styles.heroTitle}>Games Catalog</h1>
-          <p className={styles.heroSubtitle}>Browse all catalogued software titles, platforms, release years, and associated reviews.</p>
+          <div className={styles.heroBadge}><Library size={14} /><span>DIRETÓRIO DE TÍTULOS</span></div>
+          <h1 className={styles.heroTitle}>Catálogo de Jogos</h1>
+          <p className={styles.heroSubtitle}>Navegue por todos os títulos de software catalogados, plataformas, anos de lançamento e análises associadas.</p>
         </div>
       </section>
 
       <section>
         {isLoading ? (
-          <div className={styles.stateMessage}><p aria-busy="true">Loading catalog...</p></div>
+          <div className={styles.stateMessage}><p aria-busy="true">Carregando catálogo...</p></div>
         ) : error ? (
           <div className={styles.errorBox}><p>{error}</p></div>
         ) : games.length === 0 ? (
           <div className={styles.stateMessage}>
             <Gamepad2 size={48} className={styles.emptyIcon} />
-            <h2>No games found</h2>
+            <h2>Nenhum jogo encontrado</h2>
           </div>
         ) : (
           <div className={styles.gamesGrid}>
@@ -78,7 +78,7 @@ export const GamesCatalogPage: React.FC = () => {
                   )}
                   <div className={styles.cardFooter}>
                     <Link to={`/games/${game.slug}`} className={styles.detailsLink}>
-                      View Reviews <ArrowRight size={14} />
+                      Ver Análises <ArrowRight size={14} />
                     </Link>
                   </div>
                 </div>
@@ -90,3 +90,4 @@ export const GamesCatalogPage: React.FC = () => {
     </div>
   )
 }
+

@@ -27,7 +27,7 @@ export const HomePage: React.FC = () => {
         void genData
         void platData
       } catch (err: unknown) {
-        setError(err instanceof Error ? err.message : 'Failed to load archive.')
+        setError(err instanceof Error ? err.message : 'Falha ao carregar o arquivo de análises.')
       } finally {
         setIsLoading(false)
       }
@@ -44,24 +44,24 @@ export const HomePage: React.FC = () => {
         <div className={styles.heroContent}>
           <div className={styles.heroBadge}>
             <Sparkles size={14} className={styles.badgeIcon} />
-            <span>RETRO & MODERN CRITICAL ARCHIVE</span>
+            <span>ARQUIVO DE CRÍTICAS RETRÔ & MODERNAS</span>
           </div>
           <h1 className={styles.heroTitle}>GAME REVIEW // ARCHIVE</h1>
           <p className={styles.heroSubtitle}>
-            Impartial analysis, deep-dive retrospective critiques, and hardware play environment records.
+            Análises imparciais, retrospectivas profundas e registros de ambientes de hardware de jogo.
           </p>
         </div>
       </section>
 
       <section className={styles.feedSection}>
         {isLoading ? (
-          <div className={styles.stateMessage}><p aria-busy="true">Loading reviews archive...</p></div>
+          <div className={styles.stateMessage}><p aria-busy="true">Carregando arquivo de análises...</p></div>
         ) : error ? (
           <div className={styles.errorBox}><p>{error}</p></div>
         ) : reviews.length === 0 ? (
           <div className={styles.stateMessage}>
             <BookOpen size={48} className={styles.emptyIcon} />
-            <h2>No reviews found</h2>
+            <h2>Nenhuma análise encontrada</h2>
           </div>
         ) : (
           <div className={styles.reviewsGrid}>
@@ -105,7 +105,7 @@ export const HomePage: React.FC = () => {
                       <div className={styles.footerLeft}>
                         {review.playedIn && (
                           <span className={styles.playedInWrapper}>
-                            <span className={styles.playedInLabel}>Played on:</span>
+                            <span className={styles.playedInLabel}>Jogado em:</span>
                             {review.playedIn.url ? (
                               <a href={review.playedIn.url} target="_blank" rel="noopener noreferrer" className={styles.playedInLink}>
                                 {review.playedIn.name} <ExternalLink size={12} />
@@ -120,7 +120,7 @@ export const HomePage: React.FC = () => {
                         {review.publishedAt && (
                           <span className={styles.dateReadout}>
                             <Calendar size={13} />
-                            {new Date(review.publishedAt).toLocaleDateString()}
+                            {new Date(review.publishedAt).toLocaleDateString('pt-BR')}
                           </span>
                         )}
                       </div>
@@ -135,3 +135,4 @@ export const HomePage: React.FC = () => {
     </div>
   )
 }
+

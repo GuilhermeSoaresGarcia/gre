@@ -29,4 +29,6 @@
 - Strict TypeScript: define explicit interfaces for all API requests and responses; avoid `any`.
 - Keep components focused and modular; place component styles in `ComponentName.module.css`.
 
-
+## Language & Localization
+- **Codebase:** Strictly English for all variables, TypeScript interfaces, component names, CSS classes, and code comments.
+- **User-Facing UI Copy:** Strictly **Brazilian Portuguese (`pt-BR`)** for all labels, headings, buttons, placeholders, empty/loading states, error messages, and date formatting (`pt-BR`). Keep universally adopted tech terms in English where natural (`Login`, `Logout`, `Admin`, `Slug`, `Markdown`).

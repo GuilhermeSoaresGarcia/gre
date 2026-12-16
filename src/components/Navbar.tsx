@@ -30,7 +30,7 @@ export const Navbar: React.FC = () => {
             }
           >
             <BookOpen size={16} />
-            Reviews
+            Análises
           </NavLink>
           <NavLink
             to="/games"
@@ -39,7 +39,7 @@ export const Navbar: React.FC = () => {
             }
           >
             <Library size={16} />
-            Games
+            Jogos
           </NavLink>
         </nav>
 
@@ -60,7 +60,7 @@ export const Navbar: React.FC = () => {
                 type="button"
                 onClick={handleLogout}
                 className={styles.logoutButton}
-                title="Log out"
+                title="Encerrar sessão"
               >
                 <LogOut size={15} />
                 Logout
@@ -77,3 +77,4 @@ export const Navbar: React.FC = () => {
     </header>
   )
 }
+
