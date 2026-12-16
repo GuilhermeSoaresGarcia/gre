@@ -9,6 +9,7 @@
 
 .navContainer {
   max-width: 920px;
+  height: 80px;
   margin: 0 auto;
   padding: 0.75rem 1rem;
   display: flex;
@@ -25,16 +26,9 @@
   color: var(--text-primary);
 }
 
-.brandIcon {
-  color: var(--accent-primary);
-}
-
-.brandText {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 1.05rem;
-  letter-spacing: -0.01em;
-  color: var(--text-primary);
+.brandLogo{
+  height: auto;
+  width: 10rem;
 }
 
 .navLinks {

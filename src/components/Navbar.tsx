@@ -1,8 +1,9 @@
 import React from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
-import { Gamepad2, ShieldCheck, LogIn, LogOut, LayoutDashboard, Library, BookOpen } from 'lucide-react'
+import { ShieldCheck, LogIn, LogOut, LayoutDashboard, Library, BookOpen } from 'lucide-react'
 import styles from './Navbar.module.css'
+import zr_logo from '../assets/zr_logo.png'
 
 export const Navbar: React.FC = () => {
   const { isAuthenticated, userEmail, logout } = useAuth()
@@ -16,9 +17,8 @@ export const Navbar: React.FC = () => {
   return (
     <header className={styles.navbar}>
       <div className={styles.navContainer}>
-        <Link to="/" className={styles.brand}>
-          <Gamepad2 className={styles.brandIcon} size={26} />
-          <span className={styles.brandText}>GAME REVIEW // ARCHIVE</span>
+        <Link to="/" className={styles.brand}>          
+          <span><img className={styles.brandLogo} src={zr_logo} alt='Zerados e Revisados' /></span>
         </Link>
 
         <nav className={styles.navLinks}>
