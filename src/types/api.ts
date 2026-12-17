@@ -72,6 +72,38 @@ export interface GameRequest {
   coverImageUrl?: string | null
 }
 
+export type UserRole = 'ADMIN' | 'REVIEWER'
+export type AccountStatus = 'PENDING' | 'APPROVED' | 'REJECTED'
+
+export interface UserProfile {
+  id: number
+  email: string
+  username: string
+  bio?: string | null
+  avatarUrl?: string | null
+  avatarImageId?: number | null
+  role: UserRole
+  status: AccountStatus
+  expiresAt?: string | null
+  createdAt?: string
+}
+
+export interface UserProfileUpdateRequest {
+  username?: string
+  bio?: string
+  avatarBase64?: string
+  avatarContentType?: string
+}
+
+export interface UserRegisterRequest {
+  email: string
+  password: string
+  username: string
+  bio?: string
+  avatarBase64?: string
+  avatarContentType?: string
+}
+
 export interface Review {
   id: number
   gameId: number
@@ -84,6 +116,10 @@ export interface Review {
   playedIn: PlayEnvironment | null
   published: boolean
   publishedAt?: string | null
+  authorId?: number | null
+  authorUsername?: string | null
+  authorBio?: string | null
+  authorAvatarUrl?: string | null
   createdAt?: string
   updatedAt?: string
 }
@@ -111,3 +147,4 @@ export interface ImageUploadRequest {
   contentType: string
   base64Data: string
 }
+

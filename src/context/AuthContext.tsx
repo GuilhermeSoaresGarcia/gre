@@ -1,6 +1,8 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useCallback } from 'react'
 import { supabase } from '../api/supabase'
+import { usersApi } from '../api/endpoints'
 import { AuthContext } from './AuthContextDefinition'
+import type { UserProfile } from '../types/api'
 
 export { AuthContext } from './AuthContextDefinition'
 export type { AuthContextType } from './AuthContextDefinition'
@@ -10,9 +12,21 @@ const DEV_STORAGE_KEY = 'gre_dev_token'
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [token, setToken] = useState<string | null>(null)
   const [userEmail, setUserEmail] = useState<string | null>(null)
+  const [userProfile, setUserProfile] = useState<UserProfile | null>(null)
   const [isLoading, setIsLoading] = useState<boolean>(true)
 
   const devBypassEnabled = import.meta.env.VITE_DEV_BYPASS_TOKEN === 'true' || Boolean(import.meta.env.VITE_DEV_BYPASS_TOKEN)
+
+  const fetchProfile = useCallback(async (authToken: string) => {
+    try {
+      const profile = await usersApi.getMe(authToken)
+      setUserProfile(profile)
+    } catch (err) {
+      console.error('Failed to fetch user profile /me:', err)
+      // If profile doesn't exist yet or 404, we can set a fallback placeholder profile or null
+      setUserProfile(null)
+    }
+  }, [])
 
   useEffect(() => {
     let isMounted = true
@@ -23,6 +37,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (isMounted) {
           setToken('dev-admin')
           setUserEmail('dev-admin@local.test')
+          setUserProfile({
+            id: 0,
+            email: 'dev-admin@local.test',
+            username: 'DevAdmin',
+            role: 'ADMIN',
+            status: 'APPROVED',
+            bio: 'Desenvolvedor local',
+          })
           setIsLoading(false)
         }
         return
@@ -32,8 +54,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       try {
         const { data: { session } } = await supabase.auth.getSession()
         if (session && isMounted) {
-          setToken(session.access_token)
+          const accessToken = session.access_token
+          setToken(accessToken)
           setUserEmail(session.user?.email || null)
+          await fetchProfile(accessToken)
         }
       } catch (err) {
         console.error('Error fetching Supabase session:', err)
@@ -44,18 +68,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       // 3. Listen to Supabase Auth state changes
-      const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
         if (!isMounted) return
         if (session) {
-          // If dev bypass isn't actively forcing dev-admin
           if (!(devBypassEnabled && sessionStorage.getItem(DEV_STORAGE_KEY) === 'dev-admin')) {
-            setToken(session.access_token)
+            const accessToken = session.access_token
+            setToken(accessToken)
             setUserEmail(session.user?.email || null)
+            await fetchProfile(accessToken)
           }
         } else {
           if (!(devBypassEnabled && sessionStorage.getItem(DEV_STORAGE_KEY) === 'dev-admin')) {
             setToken(null)
             setUserEmail(null)
+            setUserProfile(null)
           }
         }
       })
@@ -67,7 +93,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     initAuth()
-  }, [devBypassEnabled])
+  }, [devBypassEnabled, fetchProfile])
+
+  const refreshProfile = async () => {
+    if (token) {
+      if (token === 'dev-admin') {
+        setUserProfile({
+          id: 0,
+          email: 'dev-admin@local.test',
+          username: 'DevAdmin',
+          role: 'ADMIN',
+          status: 'APPROVED',
+          bio: 'Desenvolvedor local',
+        })
+        return
+      }
+      await fetchProfile(token)
+    }
+  }
 
   const loginWithSupabase = async (email: string, password: string) => {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password })
@@ -76,8 +119,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
     if (data.session) {
       sessionStorage.removeItem(DEV_STORAGE_KEY)
-      setToken(data.session.access_token)
+      const accessToken = data.session.access_token
+      setToken(accessToken)
       setUserEmail(data.session.user?.email || email)
+      await fetchProfile(accessToken)
     }
   }
 
@@ -88,6 +133,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     sessionStorage.setItem(DEV_STORAGE_KEY, 'dev-admin')
     setToken('dev-admin')
     setUserEmail('dev-admin@local.test')
+    setUserProfile({
+      id: 0,
+      email: 'dev-admin@local.test',
+      username: 'DevAdmin',
+      role: 'ADMIN',
+      status: 'APPROVED',
+      bio: 'Desenvolvedor local',
+    })
   }
 
   const logout = async () => {
@@ -99,6 +152,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
     setToken(null)
     setUserEmail(null)
+    setUserProfile(null)
   }
 
   return (
@@ -106,14 +160,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       value={{
         token,
         userEmail,
+        userProfile,
         isAuthenticated: Boolean(token),
         isLoading,
         loginWithSupabase,
         loginAsDevAdmin,
         logout,
+        refreshProfile,
       }}
     >
       {children}
     </AuthContext.Provider>
   )
 }
+

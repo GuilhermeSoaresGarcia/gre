@@ -14,6 +14,9 @@ import type {
   ReviewRequest,
   ImageUploadResponse,
   ImageUploadRequest,
+  UserProfile,
+  UserProfileUpdateRequest,
+  UserRegisterRequest,
 } from '../types/api'
 
 // Publishers
@@ -95,6 +98,25 @@ export const reviewsApi = {
     apiFetch<void>(`/reviews/${id}`, { method: 'DELETE', token }),
 }
 
+// Users & Profile
+export const getUserAvatarUrl = (id: number) => `${API_BASE_URL}/users/${id}/avatar`
+
+export const usersApi = {
+  register: (data: UserRegisterRequest, token: string) =>
+    apiFetch<UserProfile>('/users/register', { method: 'POST', body: JSON.stringify(data), token }),
+  getMe: (token: string) => apiFetch<UserProfile>('/users/me', { token }),
+  updateMe: (data: UserProfileUpdateRequest, token: string) =>
+    apiFetch<UserProfile>('/users/me', { method: 'PUT', body: JSON.stringify(data), token }),
+  getAll: (token: string, status?: string) => {
+    const query = status ? `?status=${encodeURIComponent(status)}` : ''
+    return apiFetch<UserProfile[]>(`/users${query}`, { token })
+  },
+  approve: (id: number, token: string) =>
+    apiFetch<UserProfile>(`/users/${id}/approve`, { method: 'POST', token }),
+  reject: (id: number, token: string) =>
+    apiFetch<UserProfile>(`/users/${id}/reject`, { method: 'POST', token }),
+}
+
 // Images
 export const getImageUrl = (id: number) => `${API_BASE_URL}/images/${id}`
 
@@ -104,3 +126,4 @@ export const imagesApi = {
   delete: (id: number, token: string) =>
     apiFetch<void>(`/images/${id}`, { method: 'DELETE', token }),
 }
+
