@@ -9,8 +9,9 @@ import { ReviewDetailPage } from './pages/ReviewDetailPage'
 import { GamesCatalogPage } from './pages/GamesCatalogPage'
 import { GameDetailPage } from './pages/GameDetailPage'
 import { LoginPage } from './pages/LoginPage'
+import { RegisterPage } from './pages/RegisterPage'
 
-// Admin Placeholder
+// Admin Dashboard
 import { AdminDashboardPage } from './pages/AdminDashboardPage'
 
 export function App() {
@@ -26,6 +27,7 @@ export function App() {
             <Route path="/games" element={<GamesCatalogPage />} />
             <Route path="/games/:slug" element={<GameDetailPage />} />
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
 
             {/* Protected Admin Routes */}
             <Route
@@ -44,4 +46,5 @@ export function App() {
 }
 
 export default App
+
 

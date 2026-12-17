@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { useNavigate, useLocation, Link } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
-import { KeyRound, Mail, Zap, ArrowLeft, AlertCircle, ShieldCheck } from 'lucide-react'
+import { KeyRound, Mail, Zap, ArrowLeft, AlertCircle, ShieldCheck, UserPlus } from 'lucide-react'
 import styles from './LoginPage.module.css'
 
 export const LoginPage: React.FC = () => {
@@ -133,9 +133,18 @@ export const LoginPage: React.FC = () => {
               {isSubmitting ? 'Autenticando...' : 'Entrar com Supabase'}
             </button>
           </form>
+
+          <div className={styles.registerPrompt}>
+            <span>Não possui uma conta de revisor?</span>
+            <Link to="/register" className={styles.registerLink}>
+              <UserPlus size={15} />
+              Cadastre-se aqui
+            </Link>
+          </div>
         </div>
       </div>
     </main>
   )
 }
+
 
