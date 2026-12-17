@@ -155,6 +155,120 @@ export const GamesManager: React.FC = () => {
     }
   }
 
+  const rawgApiKey = import.meta.env.VITE_RAWG_API_KEY as string | undefined
+  const [rawgQuery, setRawgQuery] = useState<string>('')
+  const [rawgResults, setRawgResults] = useState<Record<string, unknown>[]>([])
+  const [isSearchingRawg, setIsSearchingRawg] = useState<boolean>(false)
+  const [rawgHint, setRawgHint] = useState<string | null>(null)
+  const [showRawgDropdown, setShowRawgDropdown] = useState<boolean>(false)
+
+  const handleSearchRawg = async () => {
+    const queryTerm = rawgQuery || title
+    if (!queryTerm || !rawgApiKey) return
+    try {
+      setIsSearchingRawg(true)
+      setError(null)
+      setRawgHint(null)
+      const res = await fetch(`https://api.rawg.io/api/games?key=${rawgApiKey}&search=${encodeURIComponent(queryTerm)}&page_size=5`)
+      if (!res.ok) throw new Error('Erro ao buscar na RAWG API.')
+      const data = await res.json()
+      setRawgResults(data.results || [])
+      setShowRawgDropdown(true)
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Falha ao buscar dados na RAWG.')
+    } finally {
+      setIsSearchingRawg(false)
+    }
+  }
+
+  const handleSelectRawgGame = async (rawgGame: Record<string, unknown>) => {
+    setShowRawgDropdown(false)
+    setTitle(String(rawgGame.name || ''))
+    const releasedStr = rawgGame.released as string | undefined
+    if (releasedStr) {
+      const year = releasedStr.split('-')[0]
+      if (year) setReleaseYear(year)
+    }
+    const bgImage = rawgGame.background_image as string | undefined
+    if (bgImage) {
+      setCoverImageUrl(bgImage)
+    }
+
+    const unmatchedPublishers: string[] = []
+    const unmatchedGenres: string[] = []
+    const unmatchedPlatforms: string[] = []
+
+    // Fetch detailed game data for publishers / genres / platforms
+    try {
+      const detailRes = await fetch(`https://api.rawg.io/api/games/${rawgGame.id}?key=${rawgApiKey}`)
+      if (detailRes.ok) {
+        const detailData = await detailRes.json()
+        
+        // Publishers
+        const pubs = detailData.publishers as Array<Record<string, unknown>> | undefined
+        if (pubs && pubs.length > 0) {
+          const rawgPubName = String(pubs[0].name || '').toLowerCase()
+          const matchedPub = publishers.find(p => p.name.toLowerCase() === rawgPubName)
+          if (matchedPub) {
+            setPublisherId(String(matchedPub.id))
+          } else if (pubs[0].name) {
+            unmatchedPublishers.push(String(pubs[0].name))
+          }
+        }
+
+        // Genres
+        const gens = detailData.genres as Array<Record<string, unknown>> | undefined
+        if (gens && gens.length > 0) {
+          const newGenreIds = [...selectedGenreIds]
+          gens.forEach(g => {
+            const rawgGenreName = String(g.name || '').toLowerCase()
+            const matchedG = genres.find(item => item.name.toLowerCase() === rawgGenreName)
+            if (matchedG) {
+              if (!newGenreIds.includes(matchedG.id)) {
+                newGenreIds.push(matchedG.id)
+              }
+            } else if (g.name) {
+              unmatchedGenres.push(String(g.name))
+            }
+          })
+          setSelectedGenreIds(newGenreIds)
+        }
+
+        // Platforms (from parent_platforms or platforms)
+        const rawgPlats = detailData.platforms as Array<Record<string, unknown>> | undefined || []
+        const newPlatformIds = [...selectedPlatformIds]
+        rawgPlats.forEach(item => {
+          const platformObj = item.platform as Record<string, unknown> | undefined
+          const pName = String(platformObj?.name || '').toLowerCase()
+          const matchedP = platforms.find(pl => pl.name.toLowerCase() === pName)
+          if (matchedP) {
+            if (!newPlatformIds.includes(matchedP.id)) {
+              newPlatformIds.push(matchedP.id)
+            }
+          } else if (platformObj?.name) {
+            const platNameStr = String(platformObj.name)
+            if (!unmatchedPlatforms.includes(platNameStr)) {
+              unmatchedPlatforms.push(platNameStr)
+            }
+          }
+        })
+        setSelectedPlatformIds(newPlatformIds)
+      }
+    } catch {
+      // fallback if detail fetch fails
+    }
+
+    const hints: string[] = []
+    if (unmatchedPublishers.length > 0) hints.push(`Publicadora não cadastrada: ${unmatchedPublishers.join(', ')}`)
+    if (unmatchedGenres.length > 0) hints.push(`Gêneros não cadastrados: ${unmatchedGenres.join(', ')}`)
+    if (unmatchedPlatforms.length > 0) hints.push(`Plataformas não cadastradas: ${unmatchedPlatforms.join(', ')}`)
+
+    if (hints.length > 0) {
+      setRawgHint(`Dados preenchidos com sucesso! 💡 Metadados ausentes na base local que você pode criar em Metadados: ${hints.join(' | ')}`)
+    } else {
+      setRawgHint('Dados preenchidos com sucesso via RAWG API!')
+    }
+  }
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!token) return
@@ -230,15 +344,69 @@ export const GamesManager: React.FC = () => {
         <form onSubmit={handleSubmit} className={styles.form}>
           <div className={styles.formGrid}>
             <div className={styles.inputGroup}>
-              <label>Título *</label>
+              <div className={styles.titleLabelRow}>
+                <label>Título *</label>
+                {rawgApiKey && (
+                  <button
+                    type="button"
+                    onClick={handleSearchRawg}
+                    className={styles.rawgBtn}
+                    disabled={isSearchingRawg}
+                  >
+                    {isSearchingRawg ? 'Buscando...' : 'Buscar dados automaticamente'}
+                  </button>
+                )}
+              </div>
               <input
                 type="text"
                 value={title}
-                onChange={e => setTitle(e.target.value)}
+                onChange={e => {
+                  setTitle(e.target.value)
+                  setRawgQuery(e.target.value)
+                }}
                 required
                 placeholder="Ex: Chrono Trigger"
                 className={styles.input}
               />
+              {showRawgDropdown && rawgResults.length > 0 && (
+                <div className={styles.rawgDropdown}>
+                  <div className={styles.rawgDropdownHeader}>
+                    <span>Selecione um jogo da RAWG:</span>
+                    <button type="button" onClick={() => setShowRawgDropdown(false)} className={styles.rawgCloseBtn}>×</button>
+                  </div>
+                  <div className={styles.rawgResultsList}>
+                    {rawgResults.map(rg => {
+                      const releasedStr = rg.released as string | undefined
+                      const relYear = releasedStr ? releasedStr.split('-')[0] : 'N/D'
+                      const platformsArr = rg.platforms as Array<Record<string, unknown>> | undefined
+                      const platNames = platformsArr ? platformsArr.map(p => {
+                        const platObj = p.platform as Record<string, unknown> | undefined
+                        return String(platObj?.name || '')
+                      }).filter(Boolean).slice(0, 3).join(', ') : ''
+                      return (
+                        <div
+                          key={String(rg.id)}
+                          className={styles.rawgResultItem}
+                          onClick={() => handleSelectRawgGame(rg)}
+                        >
+                          {rg.background_image ? (
+                            <img src={String(rg.background_image)} alt={String(rg.name || '')} className={styles.rawgThumb} />
+                          ) : (
+                            <div className={styles.rawgThumbPlaceholder}><Gamepad2 size={14} /></div>
+                          )}
+                          <div className={styles.rawgResultInfo}>
+                            <div className={styles.rawgResultTitle}>{String(rg.name || '')} ({relYear})</div>
+                            {platNames && <div className={styles.rawgResultPlats}>{platNames}</div>}
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              )}
+              {rawgHint && (
+                <div className={styles.rawgHintBox}>{rawgHint}</div>
+              )}
             </div>
 
             <div className={styles.inputGroup}>

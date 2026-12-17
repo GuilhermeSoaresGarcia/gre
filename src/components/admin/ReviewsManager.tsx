@@ -130,7 +130,7 @@ export const ReviewsManager: React.FC = () => {
   }
 
   const handleFormatBold = () => insertAtCursor('**texto em negrito**')
-  const handleFormatItalic = () => insertAtCursor('*texto em itálico*')
+  const handleFormatItalic = () => insertAtCursor('*texto*')
   const handleFormatHeading = () => insertAtCursor('\n## Subtítulo da Seção\n')
   const handleFormatList = () => insertAtCursor('\n- Item da lista\n')
 
@@ -255,11 +255,11 @@ export const ReviewsManager: React.FC = () => {
         <form onSubmit={handleSubmit} className={styles.form}>
           <div className={styles.formGrid}>
             <div className={styles.inputGroup}>
-              <label>Jogo *</label>
+              <label>Jogo {published && '*'}</label>
               <select
                 value={gameId}
                 onChange={e => setGameId(e.target.value)}
-                required
+                required={published}
                 className={styles.input}
               >
                 <option value="">Selecione um jogo...</option>
@@ -270,12 +270,12 @@ export const ReviewsManager: React.FC = () => {
             </div>
 
             <div className={styles.inputGroup}>
-              <label>Título da Análise *</label>
+              <label>Título da Análise {published && '*'}</label>
               <input
                 type="text"
                 value={title}
                 onChange={e => setTitle(e.target.value)}
-                required
+                required={published}
                 placeholder="Ex: Uma obra-prima atemporal"
                 className={styles.input}
               />
@@ -373,7 +373,7 @@ export const ReviewsManager: React.FC = () => {
                 ref={textareaRef}
                 value={content}
                 onChange={e => setContent(e.target.value)}
-                required
+                required={published}
                 placeholder="Escreva a análise aqui. Pressione Enter uma vez para criar novos parágrafos formatados com indentação automática..."
                 rows={12}
                 className={styles.markdownTextarea}
@@ -434,7 +434,7 @@ export const ReviewsManager: React.FC = () => {
                         {review.published ? 'Publicado' : 'Rascunho'}
                       </span>
                     </td>
-                    <td><strong>{review.gameTitle}</strong></td>
+                    <td><strong>{review.gameTitle || <span className={styles.muted}>Sem jogo vinculado</span>}</strong></td>
                     <td>{review.title}</td>
                     <td><StarRating value={review.rating} showScore={true} /></td>
                     <td><span className={styles.authorText}>{review.authorUsername || 'Admin'}</span></td>

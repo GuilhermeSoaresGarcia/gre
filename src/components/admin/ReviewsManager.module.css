@@ -253,14 +253,13 @@
   margin-bottom: 0.4em;
 }
 
-.markdownBody blockquote {
-  border-left: 2px solid var(--accent-primary);
-  padding-left: 1rem;
-  margin-left: 0;
-  margin-right: 0;
-  color: var(--text-muted);
-  font-style: italic;
+em,
+i,
+.markdownBody em,
+.markdownBody i {
+  font-style: italic !important;
 }
+
 
 .editorHint {
   font-size: 0.75rem;
