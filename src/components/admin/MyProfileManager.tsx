@@ -1,0 +1,163 @@
+import React, { useState } from 'react'
+import { useAuth } from '../../hooks/useAuth'
+import { usersApi, getUserAvatarUrl } from '../../api/endpoints'
+import { resizeAvatarImage } from '../../utils/avatarResizer'
+import { User, Mail, FileText, Image as ImageIcon, CheckCircle2, AlertTriangle, Shield, Clock } from 'lucide-react'
+import styles from './MyProfileManager.module.css'
+
+export const MyProfileManager: React.FC = () => {
+  const { userProfile, token, refreshProfile } = useAuth()
+
+  const [username, setUsername] = useState(userProfile?.username || '')
+  const [bio, setBio] = useState(userProfile?.bio || '')
+  const [avatarBase64, setAvatarBase64] = useState<string | null>(null)
+  const [avatarContentType, setAvatarContentType] = useState<string | null>(null)
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(
+    userProfile?.avatarImageId ? getUserAvatarUrl(userProfile.id) : null
+  )
+
+  const [error, setError] = useState<string | null>(null)
+  const [success, setSuccess] = useState<string | null>(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    try {
+      const { base64Data, contentType, previewDataUrl } = await resizeAvatarImage(file)
+      setAvatarBase64(base64Data)
+      setAvatarContentType(contentType)
+      setAvatarPreview(previewDataUrl)
+      setError(null)
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Falha ao processar o avatar.')
+    }
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!token) return
+
+    setError(null)
+    setSuccess(null)
+    setIsSubmitting(true)
+
+    try {
+      await usersApi.updateMe(
+        {
+          username: username.trim() ? username : undefined,
+          bio: bio !== null ? bio : undefined,
+          avatarBase64: avatarBase64 || undefined,
+          avatarContentType: avatarContentType || undefined,
+        },
+        token
+      )
+
+      await refreshProfile()
+      setSuccess('Perfil atualizado com sucesso!')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Falha ao atualizar o perfil.')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  return (
+    <div className={styles.container}>
+      <div className={styles.headerRow}>
+        <div>
+          <h2>Meu Perfil de Revisor</h2>
+          <p className={styles.subtitle}>Atualize suas informações públicas, biografia e avatar de 256x256px.</p>
+        </div>
+      </div>
+
+      {error && <div className={styles.errorBox}><AlertTriangle size={16} /><span>{error}</span></div>}
+      {success && <div className={styles.successBox}><CheckCircle2 size={16} /><span>{success}</span></div>}
+
+      <div className={`retro-card ${styles.card}`}>
+        <div className={styles.statusBanner}>
+          <div className={styles.statusItem}>
+            <Shield size={15} /> Função: <strong>{userProfile?.role}</strong>
+          </div>
+          <div className={styles.statusItem}>
+            <Clock size={15} /> Status da Conta: <span className={styles[userProfile?.status?.toLowerCase() || 'pending']}>{userProfile?.status}</span>
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit} className={styles.form}>
+          <div className={styles.inputGroup}>
+            <label htmlFor="email">
+              <Mail size={14} /> E-mail (somente leitura)
+            </label>
+            <input
+              id="email"
+              type="email"
+              value={userProfile?.email || ''}
+              disabled
+              className={`${styles.input} ${styles.disabledInput}`}
+            />
+          </div>
+
+          <div className={styles.inputGroup}>
+            <label htmlFor="username">
+              <User size={14} /> Nome de Usuário (username)
+            </label>
+            <input
+              id="username"
+              type="text"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              required
+              className={styles.input}
+            />
+          </div>
+
+          <div className={styles.inputGroup}>
+            <label htmlFor="bio">
+              <FileText size={14} /> Biografia
+            </label>
+            <textarea
+              id="bio"
+              value={bio}
+              onChange={(e) => setBio(e.target.value)}
+              rows={4}
+              placeholder="Fale um pouco sobre você..."
+              className={styles.textarea}
+            />
+          </div>
+
+          <div className={styles.inputGroup}>
+            <label htmlFor="avatar">
+              <ImageIcon size={14} /> Avatar (Redimensionado para 256x256px)
+            </label>
+            <div className={styles.avatarUploadRow}>
+              <input
+                id="avatar"
+                type="file"
+                accept="image/png, image/jpeg"
+                onChange={handleAvatarChange}
+                className={styles.fileInput}
+              />
+              <div className={styles.avatarPreviewContainer}>
+                {avatarPreview ? (
+                  <img src={avatarPreview} alt="Preview do Avatar" className={styles.avatarPreview} />
+                ) : (
+                  <div className={styles.avatarPlaceholder}>Sem Avatar</div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className={`retro-button ${styles.submitButton}`}
+          >
+            {isSubmitting ? 'Salvando...' : 'Salvar Alterações'}
+          </button>
+        </form>
+      </div>
+    </div>
+  )
+}
