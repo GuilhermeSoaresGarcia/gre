@@ -51,6 +51,7 @@ export const ReviewDetailPage: React.FC = () => {
   }
 
   const coverImgId = game?.coverImageId
+  const normalizedContent = (review.content || '').replace(/\\n/g, '\n')
 
   return (
     <div className={styles.container}>
@@ -146,7 +147,7 @@ export const ReviewDetailPage: React.FC = () => {
             </header>
 
             <div className={styles.markdownBody}>
-              <ReactMarkdown>{review.content || ''}</ReactMarkdown>
+              <ReactMarkdown>{normalizedContent}</ReactMarkdown>
             </div>
           </article>
         </div>

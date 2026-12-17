@@ -3,6 +3,8 @@ import { useAuth } from '../hooks/useAuth'
 import { usersApi } from '../api/endpoints'
 import { UserApprovalsManager } from '../components/admin/UserApprovalsManager'
 import { MetadataManager } from '../components/admin/MetadataManager'
+import { GamesManager } from '../components/admin/GamesManager'
+import { ReviewsManager } from '../components/admin/ReviewsManager'
 import { MyProfileManager } from '../components/admin/MyProfileManager'
 import { LayoutDashboard, Layers, Gamepad2, FileText, UserCheck, AlertOctagon, Shield, Clock, User } from 'lucide-react'
 import styles from './AdminDashboardPage.module.css'
@@ -108,23 +110,12 @@ export const AdminDashboardPage: React.FC = () => {
         <section className={styles.contentSection}>
           {isAdmin && activeTab === 'approvals' && <UserApprovalsManager />}
           {isAdmin && activeTab === 'metadata' && <MetadataManager />}
-          {isAdmin && activeTab === 'games' && (
-            <div className={`retro-card ${styles.placeholderCard}`}>
-              <Gamepad2 size={40} className={styles.placeholderIcon} />
-              <h2>Gerenciador de Jogos (Em Breve)</h2>
-              <p>Gerenciamento de Jogos estará disponível na próxima etapa.</p>
-            </div>
-          )}
-          {(!isPendingOrRejected || isAdmin) && activeTab === 'reviews' && (
-            <div className={`retro-card ${styles.placeholderCard}`}>
-              <FileText size={40} className={styles.placeholderIcon} />
-              <h2>Gerenciador de Análises (Em Breve)</h2>
-              <p>Gerenciamento de Análises estará disponível na próxima etapa.</p>
-            </div>
-          )}
+          {isAdmin && activeTab === 'games' && <GamesManager />}
+          {(!isPendingOrRejected || isAdmin) && activeTab === 'reviews' && <ReviewsManager />}
           {activeTab === 'profile' && <MyProfileManager />}
         </section>
       </div>
     </main>
   )
 }
+
