@@ -99,8 +99,8 @@ export const ReviewsManager: React.FC = () => {
 
   const handleEdit = (review: Review) => {
     setEditingId(review.id)
-    setGameId(String(review.gameId))
-    setTitle(review.title)
+    setGameId(review.gameId ? String(review.gameId) : '')
+    setTitle(review.title || '')
     setSummary(review.summary || '')
     setContent(review.content || '')
     setRating(review.rating)
@@ -177,12 +177,14 @@ export const ReviewsManager: React.FC = () => {
       setSuccess(null)
 
       const normalizedContent = content
-        .replace(/\r\n/g, '\n')
-        .replace(/\n{1,}/g, '\n\n')
-        .trim()
+        ? content
+            .replace(/\r\n/g, '\n')
+            .replace(/\n{1,}/g, '\n\n')
+            .trim()
+        : ''
 
       const payload = {
-        gameId: Number(gameId),
+        gameId: gameId ? Number(gameId) : null,
         rating,
         title,
         summary: summary || undefined,
@@ -223,9 +225,11 @@ export const ReviewsManager: React.FC = () => {
   }
 
   const previewNormalized = content
-    .replace(/\r\n/g, '\n')
-    .replace(/\n{1,}/g, '\n\n')
-    .trim()
+    ? content
+        .replace(/\r\n/g, '\n')
+        .replace(/\n{1,}/g, '\n\n')
+        .trim()
+    : ''
 
   return (
     <div className={styles.container}>

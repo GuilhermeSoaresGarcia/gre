@@ -125,7 +125,7 @@ export interface Review {
 }
 
 export interface ReviewRequest {
-  gameId: number
+  gameId: number | null
   rating: number
   title: string
   summary?: string
