@@ -1,14 +1,14 @@
 import React, { useEffect, useState, useRef, startTransition } from 'react'
 import { useAuth } from '../../hooks/useAuth'
-import { reviewsApi, gamesApi, playEnvironmentsApi, imagesApi } from '../../api/endpoints'
+import { reviewsApi, gamesApi, publishersApi, genresApi, platformsApi, playEnvironmentsApi, imagesApi } from '../../api/endpoints'
 import type { Review, Game, PlayEnvironment } from '../../types/api'
 import { StarRating } from '../../components/StarRating'
-import { Edit2, Trash2, Check, AlertTriangle, Bold, Italic, Heading2, List, Image as ImageIcon, Eye, Code } from 'lucide-react'
+import { Edit2, Trash2, Check, AlertTriangle, Bold, Italic, Heading2, List, Image as ImageIcon, Eye, Code, Gamepad2 } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import styles from './ReviewsManager.module.css'
 
 export const ReviewsManager: React.FC = () => {
-  const { token } = useAuth()
+  const { token, userProfile } = useAuth()
   const [reviews, setReviews] = useState<Review[]>([])
   const [games, setGames] = useState<Game[]>([])
   const [playEnvs, setPlayEnvs] = useState<PlayEnvironment[]>([])
@@ -19,6 +19,12 @@ export const ReviewsManager: React.FC = () => {
 
   const [editingId, setEditingId] = useState<number | null>(null)
   const [gameId, setGameId] = useState<string>('')
+  const [gameSearchText, setGameSearchText] = useState<string>('')
+  const [showGameDropdown, setShowGameDropdown] = useState<boolean>(false)
+  const [rawgGames, setRawgGames] = useState<Record<string, unknown>[]>([])
+  const [rawgLoading, setRawgLoading] = useState<boolean>(false)
+  const [rawgError, setRawgError] = useState<string | null>(null)
+  const [isImportingRawg, setIsImportingRawg] = useState<boolean>(false)
   const [title, setTitle] = useState<string>('')
   const [summary, setSummary] = useState<string>('')
   const [content, setContent] = useState<string>('')
@@ -29,6 +35,7 @@ export const ReviewsManager: React.FC = () => {
   const [isUploadingImage, setIsUploadingImage] = useState<boolean>(false)
 
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const rawgApiKey = import.meta.env.VITE_RAWG_API_KEY as string | undefined
 
   useEffect(() => {
     let active = true
@@ -86,6 +93,10 @@ export const ReviewsManager: React.FC = () => {
   const resetForm = () => {
     setEditingId(null)
     setGameId('')
+    setGameSearchText('')
+    setShowGameDropdown(false)
+    setRawgGames([])
+    setRawgError(null)
     setTitle('')
     setSummary('')
     setContent('')
@@ -100,6 +111,10 @@ export const ReviewsManager: React.FC = () => {
   const handleEdit = (review: Review) => {
     setEditingId(review.id)
     setGameId(review.gameId ? String(review.gameId) : '')
+    setGameSearchText(review.gameTitle || '')
+    setShowGameDropdown(false)
+    setRawgGames([])
+    setRawgError(null)
     setTitle(review.title || '')
     setSummary(review.summary || '')
     setContent(review.content || '')
@@ -111,6 +126,140 @@ export const ReviewsManager: React.FC = () => {
     setSuccess(null)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
+
+  const handleSearchRawg = async () => {
+    const query = gameSearchText.trim()
+    if (!query || !rawgApiKey) return
+    try {
+      setRawgLoading(true)
+      setRawgError(null)
+      const res = await fetch(`https://api.rawg.io/api/games?key=${rawgApiKey}&search=${encodeURIComponent(query)}&page_size=5`)
+      if (!res.ok) throw new Error('Falha ao buscar na RAWG API.')
+      const data = await res.json()
+      setRawgGames(data.results || [])
+    } catch (err: unknown) {
+      setRawgError(err instanceof Error ? err.message : 'Erro ao buscar na RAWG.')
+    } finally {
+      setRawgLoading(false)
+    }
+  }
+
+  const handleImportRawgGame = async (rawgGame: Record<string, unknown>) => {
+    if (!token) return
+    try {
+      setIsImportingRawg(true)
+      setRawgError(null)
+
+      let detailData: Record<string, unknown> = rawgGame
+      if (rawgApiKey) {
+        const detailRes = await fetch(`https://api.rawg.io/api/games/${rawgGame.id}?key=${rawgApiKey}`)
+        if (detailRes.ok) {
+          detailData = await detailRes.json()
+        }
+      }
+
+      const title = String(detailData.name || rawgGame.name || 'Jogo sem Título')
+      const released = (detailData.released || rawgGame.released) as string | undefined
+      const releaseYear = released ? Number(released.split('-')[0]) : undefined
+      const coverImageUrl = (detailData.background_image || rawgGame.background_image) as string | undefined
+
+      let publisherId: number | undefined = undefined
+      const pubs = detailData.publishers as Array<Record<string, unknown>> | undefined
+      if (pubs && pubs.length > 0 && pubs[0].name) {
+        const pubName = String(pubs[0].name)
+        const allPubs = await publishersApi.getAll()
+        const existingPub = allPubs.find(p => p.name.toLowerCase() === pubName.toLowerCase())
+        if (existingPub) {
+          publisherId = existingPub.id
+        } else {
+          const newPub = await publishersApi.create({ name: pubName }, token)
+          publisherId = newPub.id
+        }
+      }
+
+      const genreIds: number[] = []
+      const gens = detailData.genres as Array<Record<string, unknown>> | undefined
+      if (gens && gens.length > 0) {
+        const allGenres = await genresApi.getAll()
+        for (const g of gens) {
+          if (g.name) {
+            const gName = String(g.name)
+            const existingG = allGenres.find(item => item.name.toLowerCase() === gName.toLowerCase())
+            if (existingG) {
+              genreIds.push(existingG.id)
+            } else {
+              const newG = await genresApi.create({ name: gName }, token)
+              genreIds.push(newG.id)
+              allGenres.push(newG)
+            }
+          }
+        }
+      }
+
+      const originalPlatformIds: number[] = []
+      const rawgPlats = detailData.platforms as Array<Record<string, unknown>> | undefined
+      if (rawgPlats && rawgPlats.length > 0) {
+        const allPlats = await platformsApi.getAll()
+        for (const item of rawgPlats) {
+          const platObj = item.platform as Record<string, unknown> | undefined
+          if (platObj?.name) {
+            const pName = String(platObj.name)
+            const existingP = allPlats.find(pl => pl.name.toLowerCase() === pName.toLowerCase())
+            if (existingP) {
+              if (!originalPlatformIds.includes(existingP.id)) {
+                originalPlatformIds.push(existingP.id)
+              }
+            } else {
+              const newP = await platformsApi.create({ name: pName }, token)
+              originalPlatformIds.push(newP.id)
+              allPlats.push(newP)
+            }
+          }
+        }
+      }
+
+      const createdGame = await gamesApi.create({
+        title,
+        releaseYear,
+        publisherId: publisherId || null,
+        genreIds,
+        originalPlatformIds,
+        coverImageUrl: coverImageUrl || undefined,
+      }, token)
+
+      setGameId(String(createdGame.id))
+      setGameSearchText(createdGame.title)
+      setShowGameDropdown(false)
+      setRawgGames([])
+      setSuccess(`Jogo "${createdGame.title}" importado e selecionado com sucesso!`)
+      await loadReviewsAndMetadata()
+    } catch (err: unknown) {
+      setRawgError(err instanceof Error ? err.message : 'Falha ao importar jogo da RAWG.')
+    } finally {
+      setIsImportingRawg(false)
+    }
+  }
+
+  const handleCreateManualGame = async () => {
+    const title = gameSearchText.trim()
+    if (!title || !token) return
+    try {
+      setError(null)
+      const createdGame = await gamesApi.create({ title }, token)
+      setGameId(String(createdGame.id))
+      setGameSearchText(createdGame.title)
+      setShowGameDropdown(false)
+      setRawgGames([])
+      setSuccess(`Jogo "${createdGame.title}" cadastrado e selecionado com sucesso!`)
+      await loadReviewsAndMetadata()
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Falha ao cadastrar jogo manualmente.')
+    }
+  }
+
+  const filteredGames = games.filter(game =>
+    game.title.toLowerCase().includes(gameSearchText.toLowerCase())
+  )
 
   const insertAtCursor = (textToInsert: string) => {
     const textarea = textareaRef.current
@@ -258,19 +407,117 @@ export const ReviewsManager: React.FC = () => {
         <h3>{editingId ? 'Editar Análise' : 'Nova Análise'}</h3>
         <form onSubmit={handleSubmit} className={styles.form}>
           <div className={styles.formGrid}>
-            <div className={styles.inputGroup}>
+            <div className={styles.gameSearchContainer}>
               <label>Jogo {published && '*'}</label>
-              <select
-                value={gameId}
-                onChange={e => setGameId(e.target.value)}
-                required={published}
+              <input
+                type="text"
+                value={gameSearchText}
+                onChange={e => {
+                  setGameSearchText(e.target.value)
+                  setShowGameDropdown(true)
+                  if (!e.target.value) {
+                    setGameId('')
+                  }
+                }}
+                onFocus={() => setShowGameDropdown(true)}
+                required={published && !gameId}
+                placeholder="Buscar jogo cadastrado ou importar..."
                 className={styles.input}
-              >
-                <option value="">Selecione um jogo...</option>
-                {games.map(game => (
-                  <option key={game.id} value={game.id}>{game.title}</option>
-                ))}
-              </select>
+              />
+              {showGameDropdown && (
+                <div
+                  className={styles.gameDropdown}
+                  onMouseDown={e => e.preventDefault()}
+                >
+                  <div className={styles.gameDropdownHeader}>
+                    <span>Jogos Cadastrados</span>
+                    <button type="button" onClick={() => setShowGameDropdown(false)} className={styles.gameCloseBtn}>×</button>
+                  </div>
+                  <div className={styles.gameResultsList}>
+                    {filteredGames.length === 0 ? (
+                      <div className={styles.emptyResultsText}>Nenhum jogo cadastrado encontrado.</div>
+                    ) : (
+                      filteredGames.map(game => (
+                        <div
+                          key={game.id}
+                          className={styles.gameResultItem}
+                          onClick={() => {
+                            setGameId(String(game.id))
+                            setGameSearchText(game.title)
+                            setShowGameDropdown(false)
+                            setRawgGames([])
+                            setRawgError(null)
+                          }}
+                        >
+                          <div className={styles.gameResultInfo}>
+                            <div className={styles.gameResultTitle}>{game.title}</div>
+                            <div className={styles.gameResultSub}>
+                              {game.releaseYear ? `Ano: ${game.releaseYear}` : ''} {game.publisher ? `• ${game.publisher.name}` : ''}
+                            </div>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+
+                  {rawgGames.length > 0 && (
+                    <div className={styles.rawgSection}>
+                      <div className={styles.rawgSectionHeader}>Resultados da RAWG</div>
+                      <div className={styles.rawgResultsList}>
+                        {rawgGames.map(rg => {
+                          const releasedStr = rg.released as string | undefined
+                          const relYear = releasedStr ? releasedStr.split('-')[0] : 'N/D'
+                          const bgImage = rg.background_image as string | undefined
+                          return (
+                            <div key={String(rg.id)} className={styles.rawgResultItem}>
+                              {bgImage ? (
+                                <img src={bgImage} alt={String(rg.name || '')} className={styles.rawgThumb} />
+                              ) : (
+                                <div className={styles.rawgThumbPlaceholder}><Gamepad2 size={14} /></div>
+                              )}
+                              <div className={styles.rawgResultInfo}>
+                                <div className={styles.rawgResultTitle}>{String(rg.name || '')} ({relYear})</div>
+                              </div>
+                              <button
+                                type="button"
+                                disabled={isImportingRawg}
+                                onClick={() => handleImportRawgGame(rg)}
+                                className={styles.importBtn}
+                              >
+                                {isImportingRawg ? 'Importando...' : 'Importar'}
+                              </button>
+                            </div>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {rawgLoading && <div className={styles.rawgStatusText} aria-busy="true">Buscando na RAWG...</div>}
+                  {rawgError && <div className={styles.rawgErrorText}>{rawgError}</div>}
+
+                  {userProfile?.role === 'ADMIN' && gameSearchText.trim().length > 0 && (
+                    <div className={styles.gameDropdownFooter}>
+                      {rawgApiKey && !rawgGames.length && (
+                        <button
+                          type="button"
+                          onClick={handleSearchRawg}
+                          className={styles.dropdownFooterBtn}
+                        >
+                          Buscar &apos;{gameSearchText.trim()}&apos; na RAWG
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={handleCreateManualGame}
+                        className={styles.dropdownFooterBtn}
+                      >
+                        + Cadastrar &apos;{gameSearchText.trim()}&apos; manualmente
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             <div className={styles.inputGroup}>
