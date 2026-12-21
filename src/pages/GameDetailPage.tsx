@@ -59,7 +59,9 @@ export const GameDetailPage: React.FC = () => {
       <div className={styles.heroCard}>
         <div className={styles.coverBox}>
           {game.coverImageId ? (
-            <img src={getImageUrl(game.coverImageId)} alt={game.title} className={styles.coverImage} />
+            <img src={getImageUrl(game.coverImageId)} alt={game.title} className={styles.coverImage} loading="lazy" />
+          ) : game.coverImageUrl ? (
+            <img src={game.coverImageUrl} alt={game.title} className={styles.coverImage} loading="lazy" />
           ) : (
             <div className={styles.coverPlaceholder}><Gamepad2 size={64} /></div>
           )}

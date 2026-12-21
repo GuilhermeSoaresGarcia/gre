@@ -45,7 +45,7 @@ export const HomePage: React.FC = () => {
           <div className={styles.heroBadge}>
             <Sparkles size={14} className={styles.badgeIcon} />
             <span>ARQUIVO DE CRÍTICAS RETRÔ & MODERNAS</span>
-          </div>          
+          </div>
           <p className={styles.heroSubtitle}>
             Análises imparciais, retrospectivas profundas e registros de ambientes de hardware de jogo.
           </p>
@@ -66,14 +66,15 @@ export const HomePage: React.FC = () => {
           <div className={styles.reviewsGrid}>
             {reviews.map((review) => {
               const game = gameMap.get(review.gameId)
-              const coverImgId = game?.coverImageId
               const releaseYear = game?.releaseYear
-
+              
               return (
                 <article key={review.id} className={`retro-card ${styles.reviewCard}`}>
                   <div className={styles.cardCoverWrapper}>
-                    {coverImgId ? (
-                      <img src={getImageUrl(coverImgId)} alt={review.gameTitle} className={styles.coverImage} loading="lazy" />
+                    {game?.coverImageId ? (
+                      <img src={getImageUrl(game.coverImageId)} alt={review.gameTitle} className={styles.coverImage} loading="lazy" />
+                    ) : game?.coverImageUrl ? (
+                      <img src={game.coverImageUrl} alt={review.gameTitle} className={styles.coverImage} loading="lazy" />
                     ) : (
                       <div className={styles.coverPlaceholder}><Gamepad2 size={32} /></div>
                     )}
@@ -81,7 +82,6 @@ export const HomePage: React.FC = () => {
                       <StarRating value={review.rating} showScore={true} />
                     </div>
                   </div>
-
                   <div className={styles.cardBody}>
                     <div className={styles.cardMetaTop}>
                       <Link to={`/games/${game?.slug || review.gameSlug}`} className={styles.gameTitleLink}>
@@ -89,17 +89,17 @@ export const HomePage: React.FC = () => {
                       </Link>
                       {releaseYear && <span className={styles.releaseYear}>({releaseYear})</span>}
                     </div>
-
+                    
                     <h2 className={styles.reviewTitle}>
                       <Link to={`/reviews/${review.id}`}>{review.title}</Link>
                     </h2>
-
+                    
                     <p className={styles.reviewSummary}>
                       {review.summary
                         ? (review.summary.length > 180 ? `${review.summary.substring(0, 180)}...` : review.summary)
                         : (review.content?.length > 180 ? `${review.content.substring(0, 180)}...` : (review.content || ''))}
                     </p>
-
+                    
                     <div className={styles.cardFooter}>
                       <div className={styles.footerLeft}>
                         {review.playedIn && (
@@ -134,4 +134,3 @@ export const HomePage: React.FC = () => {
     </div>
   )
 }
-

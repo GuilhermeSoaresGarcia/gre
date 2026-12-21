@@ -58,6 +58,8 @@ export const GamesCatalogPage: React.FC = () => {
                 <div className={styles.cardCoverWrapper}>
                   {game.coverImageId ? (
                     <img src={getImageUrl(game.coverImageId)} alt={game.title} className={styles.coverImage} loading="lazy" />
+                  ) : game.coverImageUrl ? (
+                    <img src={game.coverImageUrl} alt={game.title} className={styles.coverImage} loading="lazy" />
                   ) : (
                     <div className={styles.coverPlaceholder}><Gamepad2 size={36} /></div>
                   )}
@@ -90,4 +92,3 @@ export const GamesCatalogPage: React.FC = () => {
     </div>
   )
 }
-
