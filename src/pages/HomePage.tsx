@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { reviewsApi, gamesApi, genresApi, platformsApi, getImageUrl } from '../api/endpoints'
+import { reviewsApi, gamesApi, genresApi, platformsApi, getImageUrl, resolveApiUrl, getUserAvatarUrl } from '../api/endpoints'
 import type { Review, Game } from '../types/api'
 import { StarRating } from '../components/StarRating'
-import { Gamepad2, Calendar, ExternalLink, Sparkles, BookOpen } from 'lucide-react'
+import { Gamepad2, Calendar, Sparkles, BookOpen, User } from 'lucide-react'
 import styles from './HomePage.module.css'
 
 export const HomePage: React.FC = () => {
@@ -102,18 +102,27 @@ export const HomePage: React.FC = () => {
                     
                     <div className={styles.cardFooter}>
                       <div className={styles.footerLeft}>
-                        {review.playedIn && (
-                          <span className={styles.playedInWrapper}>
-                            <span className={styles.playedInLabel}>Jogado em:</span>
-                            {review.playedIn.url ? (
-                              <a href={review.playedIn.url} target="_blank" rel="noopener noreferrer" className={styles.playedInLink}>
-                                {review.playedIn.name} <ExternalLink size={12} />
-                              </a>
-                            ) : (
-                              <span className={styles.playedInText}>{review.playedIn.name}</span>
-                            )}
-                          </span>
-                        )}
+                        {(() => {
+                          const avatarSrc = review.authorAvatarUrl
+                            ? resolveApiUrl(review.authorAvatarUrl)
+                            : review.authorId
+                            ? getUserAvatarUrl(review.authorId)
+                            : null
+                          return (
+                            <div className={styles.authorChip}>
+                              <div className={styles.authorAvatarContainer}>
+                                {avatarSrc ? (
+                                  <img src={avatarSrc} alt={review.authorUsername || 'Equipe'} className={styles.authorAvatarImg} />
+                                ) : (
+                                  <div className={styles.authorAvatarPlaceholder}>
+                                    <User size={12} />
+                                  </div>
+                                )}
+                              </div>
+                              <span className={styles.authorChipText}>Por: {review.authorUsername || 'Equipe'}</span>
+                            </div>
+                          )
+                        })()}
                       </div>
                       <div className={styles.footerRight}>
                         {review.publishedAt && (

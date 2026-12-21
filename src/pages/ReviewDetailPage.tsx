@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import ReactMarkdown from 'react-markdown'
-import { reviewsApi, gamesApi, getImageUrl } from '../api/endpoints'
+import { reviewsApi, gamesApi, getImageUrl, resolveApiUrl, getUserAvatarUrl } from '../api/endpoints'
 import type { Review, Game } from '../types/api'
 import { StarRating } from '../components/StarRating'
-import { ArrowLeft, Calendar, ExternalLink, Gamepad2, Cpu, Building2, Tag } from 'lucide-react'
+import { ArrowLeft, Calendar, ExternalLink, Gamepad2, Cpu, Building2, Tag, User } from 'lucide-react'
 import styles from './ReviewDetailPage.module.css'
 
 export const ReviewDetailPage: React.FC = () => {
@@ -146,6 +146,42 @@ export const ReviewDetailPage: React.FC = () => {
               {review.summary && (
                 <p className={styles.articleSubtitle}>{review.summary}</p>
               )}
+
+              {(() => {
+                const avatarSrc = review.authorAvatarUrl
+                  ? resolveApiUrl(review.authorAvatarUrl)
+                  : review.authorId
+                  ? getUserAvatarUrl(review.authorId)
+                  : null
+                const authorName = review.authorUsername || 'Equipe'
+                const formattedDate = review.publishedAt
+                  ? ` • Publicado em ${new Date(review.publishedAt).toLocaleDateString('pt-BR')}`
+                  : ''
+
+                return (
+                  <div className={styles.authorBar}>
+                    <div className={styles.authorBarLeft}>
+                      <div className={styles.authorBarAvatarContainer}>
+                        {avatarSrc ? (
+                          <img src={avatarSrc} alt={authorName} className={styles.authorBarAvatarImg} />
+                        ) : (
+                          <div className={styles.authorBarAvatarPlaceholder}>
+                            <User size={16} />
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                    <div className={styles.authorBarRight}>
+                      <div className={styles.authorBarMetaLine}>
+                        Por: <strong>{authorName}</strong>{formattedDate}
+                      </div>
+                      {review.authorBio && (
+                        <p className={styles.authorBarBio}>{review.authorBio}</p>
+                      )}
+                    </div>
+                  </div>
+                )
+              })()}
             </header>
 
             <div className={styles.markdownBody}>

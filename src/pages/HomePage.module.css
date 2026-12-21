@@ -138,15 +138,43 @@
   margin-bottom: 0.35rem;
 }
 
-.gameTitleLink {
-  font-family: var(--font-display);
-  font-weight: 500;
-  color: var(--accent-secondary);
-  text-decoration: none;
+.authorChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
-.gameTitleLink:hover {
-  text-decoration: underline;
+.authorAvatarContainer {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  overflow: hidden;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.authorAvatarImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.authorAvatarPlaceholder {
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.authorChipText {
+  font-size: 0.85rem;
+  font-family: var(--font-display);
+  color: var(--text-secondary);
+  font-weight: 500;
 }
 
 .releaseYear {
