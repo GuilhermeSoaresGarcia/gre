@@ -109,7 +109,7 @@ export const UserApprovalsManager: React.FC = () => {
             <div key={u.id} className={`retro-card ${styles.userCard}`}>
               <div className={styles.userCardHeader}>
                 <div className={styles.avatarWrapper}>
-                  {u.avatarImageId || u.avatarUrl ? (
+                  {u.avatarUrl ? (
                     <img src={getUserAvatarUrl(u.id)} alt={u.username} className={styles.avatarImg} />
                   ) : (
                     <div className={styles.avatarPlaceholder}>{u.username.substring(0, 2).toUpperCase()}</div>

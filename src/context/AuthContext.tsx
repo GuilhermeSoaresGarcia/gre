@@ -21,9 +21,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const profile = await usersApi.getMe(authToken)
       setUserProfile(profile)
+      if (profile?.email) {
+        setUserEmail(profile.email)
+      }
     } catch (err) {
       console.error('Failed to fetch user profile /me:', err)
-      // If profile doesn't exist yet or 404, we can set a fallback placeholder profile or null
       setUserProfile(null)
     }
   }, [])
@@ -36,15 +38,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (devBypassEnabled && sessionStorage.getItem(DEV_STORAGE_KEY) === 'dev-admin') {
         if (isMounted) {
           setToken('dev-admin')
-          setUserEmail('dev-admin@local.test')
-          setUserProfile({
-            id: 0,
-            email: 'dev-admin@local.test',
-            username: 'DevAdmin',
-            role: 'ADMIN',
-            status: 'APPROVED',
-            bio: 'Desenvolvedor local',
-          })
+          setUserEmail('dev-admin@grb.local')
+          await fetchProfile('dev-admin')
           setIsLoading(false)
         }
         return
@@ -97,17 +92,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const refreshProfile = async () => {
     if (token) {
-      if (token === 'dev-admin') {
-        setUserProfile({
-          id: 0,
-          email: 'dev-admin@local.test',
-          username: 'DevAdmin',
-          role: 'ADMIN',
-          status: 'APPROVED',
-          bio: 'Desenvolvedor local',
-        })
-        return
-      }
       await fetchProfile(token)
     }
   }
@@ -132,15 +116,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
     sessionStorage.setItem(DEV_STORAGE_KEY, 'dev-admin')
     setToken('dev-admin')
-    setUserEmail('dev-admin@local.test')
-    setUserProfile({
-      id: 0,
-      email: 'dev-admin@local.test',
-      username: 'DevAdmin',
-      role: 'ADMIN',
-      status: 'APPROVED',
-      bio: 'Desenvolvedor local',
-    })
+    setUserEmail('dev-admin@grb.local')
+    fetchProfile('dev-admin')
   }
 
   const logout = async () => {
@@ -173,4 +150,5 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     </AuthContext.Provider>
   )
 }
+
 

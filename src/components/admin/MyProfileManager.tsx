@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { useAuth } from '../../hooks/useAuth'
-import { usersApi, getUserAvatarUrl } from '../../api/endpoints'
+import { usersApi, getUserAvatarUrl, resolveApiUrl } from '../../api/endpoints'
+
 import { resizeAvatarImage } from '../../utils/avatarResizer'
 import { User, Mail, FileText, Image as ImageIcon, CheckCircle2, AlertTriangle, Shield, Clock } from 'lucide-react'
 import styles from './MyProfileManager.module.css'
@@ -12,9 +13,32 @@ export const MyProfileManager: React.FC = () => {
   const [bio, setBio] = useState(userProfile?.bio || '')
   const [avatarBase64, setAvatarBase64] = useState<string | null>(null)
   const [avatarContentType, setAvatarContentType] = useState<string | null>(null)
-  const [avatarPreview, setAvatarPreview] = useState<string | null>(
-    userProfile?.avatarImageId ? getUserAvatarUrl(userProfile.id) : null
+  const [avatarCustomPreview, setAvatarCustomPreview] = useState<string | null>(null)
+  const [prevUserProfile, setPrevUserProfile] = useState(userProfile)
+
+  if (userProfile !== prevUserProfile) {
+    setPrevUserProfile(userProfile)
+    if (userProfile) {
+      if (userProfile.username !== undefined) {
+        setUsername(userProfile.username || '')
+      }
+      if (userProfile.bio !== undefined) {
+        setBio(userProfile.bio || '')
+      }
+      setAvatarCustomPreview(null)
+      setAvatarBase64(null)
+      setAvatarContentType(null)
+    }
+  }
+
+  const avatarPreview = avatarCustomPreview || avatarBase64 || (
+    userProfile?.avatarUrl
+      ? resolveApiUrl(userProfile.avatarUrl)
+      : userProfile?.id
+      ? getUserAvatarUrl(userProfile.id)
+      : null
   )
+
 
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
@@ -28,7 +52,7 @@ export const MyProfileManager: React.FC = () => {
       const { base64Data, contentType, previewDataUrl } = await resizeAvatarImage(file)
       setAvatarBase64(base64Data)
       setAvatarContentType(contentType)
-      setAvatarPreview(previewDataUrl)
+      setAvatarCustomPreview(previewDataUrl)
       setError(null)
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Falha ao processar o avatar.')
@@ -44,7 +68,7 @@ export const MyProfileManager: React.FC = () => {
     setIsSubmitting(true)
 
     try {
-      await usersApi.updateMe(
+      const updatedProfile = await usersApi.updateMe(
         {
           username: username.trim() ? username : undefined,
           bio: bio !== null ? bio : undefined,
@@ -55,6 +79,11 @@ export const MyProfileManager: React.FC = () => {
       )
 
       await refreshProfile()
+      if (updatedProfile?.avatarUrl) {
+        setAvatarCustomPreview(resolveApiUrl(updatedProfile.avatarUrl, true))
+      } else if (updatedProfile?.id) {
+        setAvatarCustomPreview(getUserAvatarUrl(updatedProfile.id))
+      }
       setSuccess('Perfil atualizado com sucesso!')
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Falha ao atualizar o perfil.')

@@ -98,8 +98,28 @@ export const reviewsApi = {
     apiFetch<void>(`/reviews/${id}`, { method: 'DELETE', token }),
 }
 
-// Users & Profile
-export const getUserAvatarUrl = (id: number) => `${API_BASE_URL}/users/${id}/avatar`
+export const resolveApiUrl = (relativeOrAbsoluteUrl?: string | null, bustCache?: boolean): string => {
+  if (!relativeOrAbsoluteUrl) return ''
+  if (relativeOrAbsoluteUrl.startsWith('http://') || relativeOrAbsoluteUrl.startsWith('https://')) {
+    if (bustCache) {
+      const separator = relativeOrAbsoluteUrl.includes('?') ? '&' : '?'
+      return `${relativeOrAbsoluteUrl}${separator}t=${Date.now()}`
+    }
+    return relativeOrAbsoluteUrl
+  }
+  const backendOrigin = API_BASE_URL.replace(/\/api\/?$/, '')
+  const cleanPath = relativeOrAbsoluteUrl.startsWith('/') ? relativeOrAbsoluteUrl : `/${relativeOrAbsoluteUrl}`
+  const fullUrl = `${backendOrigin}${cleanPath}`
+  if (bustCache) {
+    const separator = fullUrl.includes('?') ? '&' : '?'
+    return `${fullUrl}${separator}t=${Date.now()}`
+  }
+  return fullUrl
+}
+
+export const getUserAvatarUrl = (id: number) => resolveApiUrl(`/users/${id}/avatar`)
+
+
 
 export const usersApi = {
   register: (data: UserRegisterRequest, token: string) =>
@@ -119,6 +139,7 @@ export const usersApi = {
 
 // Images
 export const getImageUrl = (id: number) => `${API_BASE_URL}/images/${id}`
+
 
 export const imagesApi = {
   upload: (data: ImageUploadRequest, token: string) =>

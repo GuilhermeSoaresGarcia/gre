@@ -81,7 +81,7 @@ export interface UserProfile {
   username: string
   bio?: string | null
   avatarUrl?: string | null
-  avatarImageId?: number | null
+  avatarContentType?: string | null
   role: UserRole
   status: AccountStatus
   expiresAt?: string | null

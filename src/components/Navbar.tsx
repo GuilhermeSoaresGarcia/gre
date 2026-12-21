@@ -1,18 +1,25 @@
 import React from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
-import { ShieldCheck, LogIn, LogOut, LayoutDashboard, Library, BookOpen } from 'lucide-react'
+import { resolveApiUrl, getUserAvatarUrl } from '../api/endpoints'
+import { ShieldCheck, LogIn, LogOut, LayoutDashboard, Library, BookOpen, User } from 'lucide-react'
 import styles from './Navbar.module.css'
 import zr_logo from '../assets/zr_logo.png'
 
 export const Navbar: React.FC = () => {
-  const { isAuthenticated, userEmail, logout } = useAuth()
+  const { isAuthenticated, userEmail, userProfile, logout } = useAuth()
   const navigate = useNavigate()
 
   const handleLogout = async () => {
     await logout()
     navigate('/')
   }
+
+  const avatarSrc = userProfile?.avatarUrl
+    ? resolveApiUrl(userProfile.avatarUrl)
+    : userProfile?.id
+    ? getUserAvatarUrl(userProfile.id)
+    : null
 
   return (
     <header className={styles.navbar}>
@@ -46,7 +53,20 @@ export const Navbar: React.FC = () => {
         <div className={styles.navActions}>
           {isAuthenticated ? (
             <div className={styles.authGroup}>
-              {userEmail && (
+              {userProfile ? (
+                <Link to="/admin" className={styles.userBadgeProfile} title={userProfile.username}>
+                  <div className={styles.navAvatarContainer}>
+                    {avatarSrc ? (
+                      <img src={avatarSrc} alt={userProfile.username} className={styles.navAvatarImg} />
+                    ) : (
+                      <div className={styles.navAvatarPlaceholder}>
+                        <User size={12} />
+                      </div>
+                    )}
+                  </div>
+                  <span className={styles.userNameText}>{userProfile.username}</span>
+                </Link>
+              ) : userEmail && (
                 <span className={styles.userEmail} title={userEmail}>
                   <ShieldCheck size={14} className={styles.shieldIcon} />
                   {userEmail.split('@')[0]}
@@ -77,4 +97,5 @@ export const Navbar: React.FC = () => {
     </header>
   )
 }
+
 
