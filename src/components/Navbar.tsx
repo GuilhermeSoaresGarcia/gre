@@ -1,19 +1,13 @@
 import React from 'react'
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { resolveApiUrl, getUserAvatarUrl } from '../api/endpoints'
-import { ShieldCheck, LogIn, LogOut, LayoutDashboard, Library, BookOpen, User } from 'lucide-react'
+import { LogIn, Library, BookOpen, User } from 'lucide-react'
 import styles from './Navbar.module.css'
 import zr_logo from '../assets/zr_logo.png'
 
 export const Navbar: React.FC = () => {
-  const { isAuthenticated, userEmail, userProfile, logout } = useAuth()
-  const navigate = useNavigate()
-
-  const handleLogout = async () => {
-    await logout()
-    navigate('/')
-  }
+  const { isAuthenticated, userProfile } = useAuth()
 
   const avatarSrc = userProfile?.avatarUrl
     ? resolveApiUrl(userProfile.avatarUrl)
@@ -53,7 +47,7 @@ export const Navbar: React.FC = () => {
         <div className={styles.navActions}>
           {isAuthenticated ? (
             <div className={styles.authGroup}>
-              {userProfile ? (
+              {userProfile && (
                 <Link to="/admin" className={styles.userBadgeProfile} title={userProfile.username}>
                   <div className={styles.navAvatarContainer}>
                     {avatarSrc ? (
@@ -66,25 +60,7 @@ export const Navbar: React.FC = () => {
                   </div>
                   <span className={styles.userNameText}>{userProfile.username}</span>
                 </Link>
-              ) : userEmail && (
-                <span className={styles.userEmail} title={userEmail}>
-                  <ShieldCheck size={14} className={styles.shieldIcon} />
-                  {userEmail.split('@')[0]}
-                </span>
               )}
-              <Link to="/admin" className={styles.adminNavLink}>
-                <LayoutDashboard size={15} />
-                Dashboard
-              </Link>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className={styles.logoutButton}
-                title="Encerrar sessão"
-              >
-                <LogOut size={15} />
-                Logout
-              </button>
             </div>
           ) : (
             <Link to="/login" className={styles.loginLink}>
@@ -97,5 +73,7 @@ export const Navbar: React.FC = () => {
     </header>
   )
 }
+
+
 
 

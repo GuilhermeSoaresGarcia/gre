@@ -67,6 +67,7 @@
   font-family: var(--font-mono);
   font-size: 0.8rem;
   color: var(--text-primary);
+  margin: 0;
 }
 
 .statusBadge {
@@ -78,6 +79,28 @@
   font-family: var(--font-mono);
   font-size: 0.8rem;
 }
+.logoutButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-hairline);
+  padding: 0.35rem 0.75rem;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  margin: 0;
+}
+
+.logoutButton:hover {
+  color: #ef4444;
+  border-color: #ef4444;
+  background-color: rgba(239, 68, 68, 0.05);
+}
+
 
 .pending {
   background-color: rgba(234, 179, 8, 0.12);

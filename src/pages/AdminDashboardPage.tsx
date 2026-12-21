@@ -1,4 +1,5 @@
 import React, { useState, useEffect, startTransition } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { usersApi } from '../api/endpoints'
 import { UserApprovalsManager } from '../components/admin/UserApprovalsManager'
@@ -6,18 +7,24 @@ import { MetadataManager } from '../components/admin/MetadataManager'
 import { GamesManager } from '../components/admin/GamesManager'
 import { ReviewsManager } from '../components/admin/ReviewsManager'
 import { MyProfileManager } from '../components/admin/MyProfileManager'
-import { LayoutDashboard, Layers, Gamepad2, FileText, UserCheck, AlertOctagon, Shield, Clock, User } from 'lucide-react'
+import { LayoutDashboard, Layers, Gamepad2, FileText, UserCheck, AlertOctagon, Shield, User, LogOut } from 'lucide-react'
 import styles from './AdminDashboardPage.module.css'
 
 type AdminTab = 'approvals' | 'metadata' | 'games' | 'reviews' | 'profile'
 
 export const AdminDashboardPage: React.FC = () => {
-  const { userProfile, token } = useAuth()
+  const { userProfile, token, logout } = useAuth()
+  const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState<AdminTab>('reviews')
   const [pendingCount, setPendingCount] = useState<number>(0)
 
   const isAdmin = userProfile?.role === 'ADMIN'
   const isPendingOrRejected = userProfile?.status === 'PENDING' || userProfile?.status === 'REJECTED'
+
+  const handleLogout = async () => {
+    await logout()
+    navigate('/')
+  }
 
   useEffect(() => {
     let active = true
@@ -64,9 +71,15 @@ export const AdminDashboardPage: React.FC = () => {
           </div>
           <div className={styles.headerBadges}>
             <span className={styles.roleBadge}><Shield size={13} /> {role}</span>
-            <span className={`${styles.statusBadge} ${styles[status.toLowerCase()]}`}>
-              <Clock size={13} /> {status}
-            </span>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className={styles.logoutButton}
+              title="Encerrar sessão"
+            >
+              <LogOut size={14} />
+              Logout
+            </button>
           </div>
         </header>
 
@@ -118,4 +131,5 @@ export const AdminDashboardPage: React.FC = () => {
     </main>
   )
 }
+
 
