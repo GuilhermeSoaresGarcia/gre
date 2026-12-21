@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { gamesApi, reviewsApi, getImageUrl } from '../api/endpoints'
+import { gamesApi, reviewsApi, getImageUrl, resolveApiUrl, getUserAvatarUrl } from '../api/endpoints'
 import type { Game, Review } from '../types/api'
 import { StarRating } from '../components/StarRating'
-import { ArrowLeft, Building2, Calendar, Cpu, ExternalLink, Gamepad2, Tag, BookOpen } from 'lucide-react'
+import { ArrowLeft, Building2, Calendar, Cpu, Gamepad2, Tag, BookOpen, User } from 'lucide-react'
 import styles from './GameDetailPage.module.css'
 
 export const GameDetailPage: React.FC = () => {
@@ -135,17 +135,29 @@ export const GameDetailPage: React.FC = () => {
                 </p>
 
                 <div className={styles.reviewCardFooter}>
-                  {review.playedIn && (
-                    <span className={styles.playedIn}>
-                      Jogado em: {review.playedIn.url ? (
-                        <a href={review.playedIn.url} target="_blank" rel="noopener noreferrer">
-                          {review.playedIn.name} <ExternalLink size={11} />
-                        </a>
-                      ) : (
-                        review.playedIn.name
-                      )}
-                    </span>
-                  )}
+                  <div className={styles.footerLeft}>
+                    {(() => {
+                      const avatarSrc = review.authorAvatarUrl
+                        ? resolveApiUrl(review.authorAvatarUrl)
+                        : review.authorId
+                        ? getUserAvatarUrl(review.authorId)
+                        : null
+                      return (
+                        <div className={styles.authorChip}>
+                          <div className={styles.authorAvatarContainer}>
+                            {avatarSrc ? (
+                              <img src={avatarSrc} alt={review.authorUsername || 'Equipe'} className={styles.authorAvatarImg} />
+                            ) : (
+                              <div className={styles.authorAvatarPlaceholder}>
+                                <User size={12} />
+                              </div>
+                            )}
+                          </div>
+                          <span className={styles.authorChipText}>Por: {review.authorUsername || 'Equipe'}</span>
+                        </div>
+                      )
+                    })()}
+                  </div>
                   <Link to={`/reviews/${review.id}`} className={styles.readMoreLink}>
                     Ler Análise Completa →
                   </Link>
