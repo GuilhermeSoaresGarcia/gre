@@ -50,7 +50,7 @@ export const ReviewDetailPage: React.FC = () => {
     )
   }
 
-  const coverImgId = game?.coverImageId
+  
   const normalizedContent = (review.content || '').replace(/\\n/g, '\n')
 
   return (
@@ -62,8 +62,10 @@ export const ReviewDetailPage: React.FC = () => {
       <div className={styles.layout}>
         <aside className={`retro-card ${styles.sidebar}`}>
           <div className={styles.coverWrapper}>
-            {coverImgId ? (
-              <img src={getImageUrl(coverImgId)} alt={review.gameTitle} className={styles.coverImage} />
+            {game?.coverImageId ? (
+              <img src={getImageUrl(game.coverImageId)} alt={review.gameTitle} className={styles.coverImage} loading="lazy" />
+            ) : game?.coverImageUrl ? (
+              <img src={game.coverImageUrl} alt={review.gameTitle} className={styles.coverImage} loading="lazy" />
             ) : (
               <div className={styles.coverPlaceholder}><Gamepad2 size={48} /></div>
             )}
