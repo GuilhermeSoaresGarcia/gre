@@ -342,32 +342,32 @@ export const GamesManager: React.FC = () => {
       <div className={`retro-card ${styles.formCard}`}>
         <h3>{editingId ? 'Editar Jogo' : 'Cadastrar Novo Jogo'}</h3>
         <form onSubmit={handleSubmit} className={styles.form}>
-          <div className={styles.formGrid}>
+          <div className={styles.formGridRow1}>
             <div className={styles.inputGroup}>
-              <div className={styles.titleLabelRow}>
-                <label>Título *</label>
+              <label className={styles.fieldLabel}>Título</label>
+              <div className={styles.titleInputRow}>
+                <input
+                  type="text"
+                  value={title}
+                  onChange={e => {
+                    setTitle(e.target.value)
+                    setRawgQuery(e.target.value)
+                  }}
+                  required
+                  placeholder="Ex: Chrono Trigger"
+                  className={styles.input}
+                />
                 {rawgApiKey && (
                   <button
                     type="button"
                     onClick={handleSearchRawg}
                     className={styles.rawgBtn}
-                    disabled={isSearchingRawg}
+                    disabled={isSearchingRawg}                    
                   >
                     {isSearchingRawg ? 'Buscando...' : 'Buscar dados automaticamente'}
                   </button>
                 )}
               </div>
-              <input
-                type="text"
-                value={title}
-                onChange={e => {
-                  setTitle(e.target.value)
-                  setRawgQuery(e.target.value)
-                }}
-                required
-                placeholder="Ex: Chrono Trigger"
-                className={styles.input}
-              />
               {showRawgDropdown && rawgResults.length > 0 && (
                 <div className={styles.rawgDropdown}>
                   <div className={styles.rawgDropdownHeader}>
@@ -410,7 +410,7 @@ export const GamesManager: React.FC = () => {
             </div>
 
             <div className={styles.inputGroup}>
-              <label>Ano de Lançamento</label>
+              <label className={styles.fieldLabel}>Ano de Lançamento</label>
               <input
                 type="number"
                 value={releaseYear}
@@ -419,9 +419,11 @@ export const GamesManager: React.FC = () => {
                 className={styles.input}
               />
             </div>
+          </div>
 
+          <div className={styles.formGridRow2}>
             <div className={styles.inputGroup}>
-              <label>Publicadora</label>
+              <label className={styles.fieldLabel}>Publicadora</label>
               <select
                 value={publisherId}
                 onChange={e => setPublisherId(e.target.value)}
@@ -435,7 +437,7 @@ export const GamesManager: React.FC = () => {
             </div>
 
             <div className={styles.inputGroup}>
-              <label>URL da Capa ou Upload</label>
+              <label className={styles.fieldLabel}>URL da Capa ou Upload</label>
               <div className={styles.coverInputRow}>
                 <input
                   type="text"
@@ -443,7 +445,8 @@ export const GamesManager: React.FC = () => {
                   onChange={e => setCoverImageUrl(e.target.value)}
                   placeholder="https://... ou ID de imagem"
                   className={styles.input}
-                />
+                /> 
+                <span className={styles.fieldLabel}>ou</span>
                 <label className={styles.uploadBtn}>
                   <ImageIcon size={16} />
                   <span>{isUploadingImage ? 'Enviando...' : 'Enviar Arquivo'}</span>
@@ -452,7 +455,6 @@ export const GamesManager: React.FC = () => {
               </div>
             </div>
           </div>
-
           {(coverImageId || coverImageUrl) && (
             <div className={styles.previewContainer}>
               <span className={styles.previewLabel}>Pré-visualização da Capa:</span>
