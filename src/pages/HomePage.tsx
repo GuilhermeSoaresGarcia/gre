@@ -123,7 +123,7 @@ export const HomePage: React.FC = () => {
                               : review.authorId
                               ? getUserAvatarUrl(review.authorId)
                               : null
-                            return (
+                            const authorContent = (
                               <div className={styles.authorChip}>
                                 <div className={styles.authorAvatarContainer}>
                                   {avatarSrc ? (
@@ -136,6 +136,18 @@ export const HomePage: React.FC = () => {
                                 </div>
                                 <span className={styles.authorChipText}>Por: {review.authorUsername || 'Equipe'}</span>
                               </div>
+                            )
+
+                            return review.authorId ? (
+                              <Link
+                                to={`/reviewers/${review.authorId}`}
+                                onClick={(e) => e.stopPropagation()}
+                                style={{ textDecoration: 'none' }}
+                              >
+                                {authorContent}
+                              </Link>
+                            ) : (
+                              authorContent
                             )
                           })()}
                         </div>

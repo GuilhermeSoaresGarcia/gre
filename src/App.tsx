@@ -8,6 +8,7 @@ import { HomePage } from './pages/HomePage'
 import { ReviewDetailPage } from './pages/ReviewDetailPage'
 import { GamesCatalogPage } from './pages/GamesCatalogPage'
 import { GameDetailPage } from './pages/GameDetailPage'
+import { ReviewerProfilePage } from './pages/ReviewerProfilePage'
 import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
 
@@ -26,6 +27,7 @@ export function App() {
             <Route path="/reviews/:id" element={<ReviewDetailPage />} />
             <Route path="/games" element={<GamesCatalogPage />} />
             <Route path="/games/:slug" element={<GameDetailPage />} />
+            <Route path="/reviewers/:id" element={<ReviewerProfilePage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
 
@@ -46,5 +48,6 @@ export function App() {
 }
 
 export default App
+
 
 

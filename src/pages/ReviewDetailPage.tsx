@@ -158,7 +158,7 @@ export const ReviewDetailPage: React.FC = () => {
                   ? ` • Publicado em ${new Date(review.publishedAt).toLocaleDateString('pt-BR')}`
                   : ''
 
-                return (
+                const authorBoxContent = (
                   <div className={styles.authorBar}>
                     <div className={styles.authorBarLeft}>
                       <div className={styles.authorBarAvatarContainer}>
@@ -180,6 +180,17 @@ export const ReviewDetailPage: React.FC = () => {
                       )}
                     </div>
                   </div>
+                )
+
+                return review.authorId ? (
+                  <Link
+                    to={`/reviewers/${review.authorId}`}
+                    style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}
+                  >
+                    {authorBoxContent}
+                  </Link>
+                ) : (
+                  authorBoxContent
                 )
               })()}
             </header>
