@@ -492,3 +492,65 @@
   border-color: #ef4444;
   color: #ef4444;
 }
+
+.searchBarContainer {
+  margin-bottom: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.searchInputWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 0.85rem;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.searchInput {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-hairline);
+  color: var(--text-primary);
+  padding: 0 0.85rem 0 2.5rem !important;
+  font-size: 0.88rem;
+  border-radius: 4px;
+  outline: none;
+  width: 100%;
+  height: 2.75rem;
+  box-sizing: border-box;
+}
+
+.searchInput:focus {
+  border-color: var(--accent-secondary);
+}
+
+.clearSearchBtn {
+  position: absolute;
+  right: 0.5rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.clearSearchBtn:hover {
+  color: var(--text-primary);
+  border-color: var(--text-muted);
+}
+
+.searchCounter {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  padding-left: 0.1rem;
+}

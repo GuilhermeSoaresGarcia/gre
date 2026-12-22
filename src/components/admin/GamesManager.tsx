@@ -1,8 +1,8 @@
-import React, { useEffect, useState, startTransition } from 'react'
+import React, { useEffect, useState, useMemo, startTransition } from 'react'
 import { useAuth } from '../../hooks/useAuth'
 import { gamesApi, publishersApi, genresApi, platformsApi, getImageUrl, imagesApi } from '../../api/endpoints'
 import type { Game, Publisher, Genre, Platform } from '../../types/api'
-import { Gamepad2, Edit2, Trash2, Check, AlertTriangle, Image as ImageIcon } from 'lucide-react'
+import { Gamepad2, Edit2, Trash2, Check, AlertTriangle, Image as ImageIcon, Search } from 'lucide-react'
 import styles from './GamesManager.module.css'
 
 export const GamesManager: React.FC = () => {
@@ -25,6 +25,13 @@ export const GamesManager: React.FC = () => {
   const [selectedGenreIds, setSelectedGenreIds] = useState<number[]>([])
   const [selectedPlatformIds, setSelectedPlatformIds] = useState<number[]>([])
   const [isUploadingImage, setIsUploadingImage] = useState<boolean>(false)
+  const [searchTitle, setSearchTitle] = useState<string>('')
+
+  const filteredGames = useMemo(() => {
+    if (!searchTitle.trim()) return games
+    const query = searchTitle.toLowerCase().trim()
+    return games.filter(game => game.title.toLowerCase().includes(query))
+  }, [games, searchTitle])
 
   useEffect(() => {
     let active = true
@@ -522,6 +529,31 @@ export const GamesManager: React.FC = () => {
         <div className={styles.tableHeaderRow}>
           <h3>Jogos Cadastrados ({games.length})</h3>
         </div>
+        <div className={styles.searchBarContainer}>
+          <div className={styles.searchInputWrapper}>
+            <Search size={16} className={styles.searchIcon} />
+            <input
+              type="text"
+              value={searchTitle}
+              onChange={e => setSearchTitle(e.target.value)}
+              placeholder="Filtrar jogos por título..."
+              className={styles.searchInput}
+            />
+            {searchTitle && (
+              <button
+                type="button"
+                onClick={() => setSearchTitle('')}
+                className={styles.clearSearchBtn}
+                title="Limpar"
+              >
+                Limpar
+              </button>
+            )}
+          </div>
+          <div className={styles.searchCounter}>
+            Mostrando {filteredGames.length} de {games.length} jogos
+          </div>
+        </div>
         <div className={styles.tableResponsive}>
           <table className={styles.table}>
             <thead>
@@ -536,14 +568,14 @@ export const GamesManager: React.FC = () => {
               </tr>
             </thead>
             <tbody>
-              {games.length === 0 ? (
+              {filteredGames.length === 0 ? (
                 <tr>
                   <td colSpan={7} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '2rem' }}>
-                    Nenhum jogo cadastrado.
+                    {games.length === 0 ? 'Nenhum jogo cadastrado.' : 'Nenhum jogo encontrado com o filtro informado.'}
                   </td>
                 </tr>
               ) : (
-                games.map(game => (
+                filteredGames.map(game => (
                   <tr key={game.id}>
                     <td>
                       <div className={styles.thumbWrapper}>
