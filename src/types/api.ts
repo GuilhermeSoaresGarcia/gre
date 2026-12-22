@@ -114,6 +114,7 @@ export interface Review {
   summary?: string
   content: string
   playedIn: PlayEnvironment | null
+  completedDate?: string | null
   published: boolean
   publishedAt?: string | null
   authorId?: number | null
@@ -131,6 +132,7 @@ export interface ReviewRequest {
   summary?: string
   content: string
   playedInId?: number | null
+  completedDate?: string | null
   published?: boolean
 }
 

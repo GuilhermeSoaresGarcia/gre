@@ -31,6 +31,7 @@ export const ReviewsManager: React.FC = () => {
   const [content, setContent] = useState<string>('')
   const [rating, setRating] = useState<number>(10)
   const [playedInId, setPlayedInId] = useState<string>('')
+  const [completedDate, setCompletedDate] = useState<string>('')
   const [published, setPublished] = useState<boolean>(false)
   const [isPreviewMode, setIsPreviewMode] = useState<boolean>(false)
   const [isUploadingImage, setIsUploadingImage] = useState<boolean>(false)
@@ -115,6 +116,7 @@ export const ReviewsManager: React.FC = () => {
     setContent('')
     setRating(10)
     setPlayedInId('')
+    setCompletedDate('')
     setPublished(false)
     setIsPreviewMode(false)
     setError(null)
@@ -133,6 +135,7 @@ export const ReviewsManager: React.FC = () => {
     setContent(review.content || '')
     setRating(review.rating)
     setPlayedInId(review.playedIn ? String(review.playedIn.id) : '')
+    setCompletedDate(review.completedDate || '')
     setPublished(review.published)
     setIsPreviewMode(false)
     setError(null)
@@ -352,6 +355,7 @@ export const ReviewsManager: React.FC = () => {
         summary: summary || undefined,
         content: normalizedContent,
         playedInId: playedInId ? Number(playedInId) : null,
+        completedDate: completedDate || null,
         published,
       }
 
@@ -577,6 +581,16 @@ export const ReviewsManager: React.FC = () => {
                   <option key={env.id} value={env.id}>{env.name}</option>
                 ))}
               </select>
+            </div>
+
+            <div className={styles.inputGroup}>
+              <label>Zerado em (opcional)</label>
+              <input
+                type="date"
+                value={completedDate}
+                onChange={e => setCompletedDate(e.target.value)}
+                className={styles.input}
+              />
             </div>
 
             <div className={styles.checkboxWrapper}>

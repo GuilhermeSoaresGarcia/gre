@@ -127,6 +127,18 @@ export const ReviewDetailPage: React.FC = () => {
                   </div>
                 </div>
               )}
+
+              {review.completedDate && (
+                <div className={styles.metaItem}>
+                  <Calendar size={15} className={styles.metaIcon} />
+                  <div>
+                    <span className={styles.metaLabel}>Zerado em</span>
+                    <span className={styles.metaValue}>
+                      {new Date(review.completedDate + 'T00:00:00').toLocaleDateString('pt-BR')}
+                    </span>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </aside>
@@ -136,9 +148,9 @@ export const ReviewDetailPage: React.FC = () => {
             <header className={styles.articleHeader}>
               <div className={styles.headerTopRow}>
                 <StarRating value={review.rating} showScore={true} />
-                {review.publishedAt && (
+                {(review.publishedAt || review.createdAt || review.updatedAt) && (
                   <span className={styles.publishedDate}>
-                    Publicado em {new Date(review.publishedAt).toLocaleDateString('pt-BR')}
+                    Publicado em {new Date(review.publishedAt || review.createdAt || review.updatedAt || '').toLocaleDateString('pt-BR')}
                   </span>
                 )}
               </div>
