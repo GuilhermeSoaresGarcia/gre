@@ -4,6 +4,8 @@ import ReactMarkdown from 'react-markdown'
 import { reviewsApi, gamesApi, getImageUrl, resolveApiUrl, getUserAvatarUrl } from '../api/endpoints'
 import type { Review, Game } from '../types/api'
 import { StarRating } from '../components/StarRating'
+import { YouTubeEmbed } from '../components/YouTubeEmbed'
+import { extractYouTubeVideoId } from '../utils/youtube'
 import { ArrowLeft, Calendar, ExternalLink, Gamepad2, Cpu, Building2, Tag, User } from 'lucide-react'
 import styles from './ReviewDetailPage.module.css'
 
@@ -208,7 +210,25 @@ export const ReviewDetailPage: React.FC = () => {
             </header>
 
             <div className={styles.markdownBody}>
-              <ReactMarkdown>{normalizedContent}</ReactMarkdown>
+              <ReactMarkdown
+                components={{
+                  a: ({ href, children, ...props }) => {
+                    if (href) {
+                      const videoId = extractYouTubeVideoId(href)
+                      if (videoId) {
+                        return <YouTubeEmbed videoId={videoId} />
+                      }
+                    }
+                    return (
+                      <a href={href} target="_blank" rel="noopener noreferrer" {...props}>
+                        {children}
+                      </a>
+                    )
+                  }
+                }}
+              >
+                {normalizedContent}
+              </ReactMarkdown>
             </div>
           </article>
         </div>

@@ -4,7 +4,9 @@ import { reviewsApi, gamesApi, publishersApi, genresApi, platformsApi, playEnvir
 import type { Review, Game, PlayEnvironment } from '../../types/api'
 import { StarRating } from '../../components/StarRating'
 import { Pagination } from '../../components/Pagination'
-import { Edit2, Trash2, Check, AlertTriangle, Bold, Italic, Heading2, List, Image as ImageIcon, Eye, Code, Gamepad2 } from 'lucide-react'
+import { YouTubeEmbed } from '../../components/YouTubeEmbed'
+import { extractYouTubeVideoId } from '../../utils/youtube'
+import { Edit2, Trash2, Check, AlertTriangle, Bold, Italic, Heading2, List, Image as ImageIcon, Video, Eye, Code, Gamepad2 } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import styles from './ReviewsManager.module.css'
 
@@ -298,6 +300,17 @@ export const ReviewsManager: React.FC = () => {
   const handleFormatItalic = () => insertAtCursor('*texto*')
   const handleFormatHeading = () => insertAtCursor('\n## Subtítulo da Seção\n')
   const handleFormatList = () => insertAtCursor('\n- Item da lista\n')
+
+  const handleYouTubeButton = () => {
+    const url = window.prompt('Cole o link do vídeo do YouTube:')
+    if (!url) return
+    const videoId = extractYouTubeVideoId(url)
+    if (!videoId) {
+      alert('Link do YouTube inválido. Certifique-se de inserir um link válido (ex: youtube.com/watch?v=... ou youtu.be/...)')
+      return
+    }
+    insertAtCursor(`\n\n[youtube](https://www.youtube.com/watch?v=${videoId})\n\n`)
+  }
 
   const handleImageUploadButton = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -621,6 +634,10 @@ export const ReviewsManager: React.FC = () => {
                 <button type="button" onClick={handleFormatList} className={styles.toolBtn} title="Lista">
                   <List size={15} />
                 </button>
+                <button type="button" onClick={handleYouTubeButton} className={styles.toolBtn} title="Inserir Vídeo (YouTube)">
+                  <Video size={15} />
+                  <span>Inserir Vídeo (YouTube)</span>
+                </button>
                 <label className={styles.toolBtnLabel} title="Inserir Imagem">
                   <ImageIcon size={15} />
                   <span>{isUploadingImage ? 'Enviando...' : 'Inserir Imagem'}</span>
@@ -659,7 +676,25 @@ export const ReviewsManager: React.FC = () => {
             ) : (
               <div className={styles.previewBox}>
                 <div className={styles.markdownBody}>
-                  <ReactMarkdown>{previewNormalized || '*Nenhum conteúdo para pré-visualizar.*'}</ReactMarkdown>
+                  <ReactMarkdown
+                    components={{
+                      a: ({ href, children, ...props }) => {
+                        if (href) {
+                          const videoId = extractYouTubeVideoId(href)
+                          if (videoId) {
+                            return <YouTubeEmbed videoId={videoId} />
+                          }
+                        }
+                        return (
+                          <a href={href} target="_blank" rel="noopener noreferrer" {...props}>
+                            {children}
+                          </a>
+                        )
+                      }
+                    }}
+                  >
+                    {previewNormalized || '*Nenhum conteúdo para pré-visualizar.*'}
+                  </ReactMarkdown>
                 </div>
               </div>
             )}

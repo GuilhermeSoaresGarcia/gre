@@ -1,0 +1,16 @@
+.videoContainer {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  border-radius: var(--radius-sm, 6px);
+  overflow: hidden;
+  margin: 1.25rem 0;
+  background-color: var(--surface-color, #161920);
+  border: 1px solid var(--border-color, #262a35);
+}
+
+.videoContainer iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}

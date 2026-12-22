@@ -19,6 +19,7 @@
 - [x] Built reusable `<Pagination />` component in Brazilian Portuguese (`pt-BR`) and integrated client-side pagination across `HomePage` (9 reviews/page), `GamesCatalogPage` (12 games/page with filter resets), `GamesManager` (10 games/page with search title reset), and `ReviewsManager` (10 reviews/page).
 - [x] Created public Reviewer Profile page (`ReviewerProfilePage.tsx` & `ReviewerProfilePage.module.css`) at route `/reviewers/:id` in Brazilian Portuguese (`pt-BR`) with top profile header card (circular avatar `72px x 72px`, author username, publication counter, and author bio), back link `"← Voltar para Análises"`, and author's published reviews grid with client-side pagination (`9` reviews/page) and clean empty state.
 - [x] Made reviewer chips clickable across `HomePage.tsx`, `GameDetailPage.tsx`, and `ReviewDetailPage.tsx` pointing to `/reviewers/:id` (using `e.stopPropagation()` on review cards).
+- [x] Added support for embedding YouTube videos inside Markdown reviews (`src/components/YouTubeEmbed.tsx` & `.module.css`), with custom link rendering in `ReactMarkdown` on `ReviewDetailPage` and `ReviewsManager`, and an editor toolbar button with Portuguese prompt/validation (`pt-BR`).
 - [x] Verified zero TypeScript or ESLint errors (`npm run lint` & `npm run build`).
 - [x] Verified zero TypeScript or ESLint errors (`npm run lint` & `npm run build`).
 
