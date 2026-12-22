@@ -2,6 +2,7 @@ import React, { useEffect, useState, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { gamesApi, genresApi, platformsApi, getImageUrl } from '../api/endpoints'
 import type { Game } from '../types/api'
+import { Pagination } from '../components/Pagination'
 import { Gamepad2, Library, Building2, Calendar, ArrowRight, Search, X } from 'lucide-react'
 import styles from './GamesCatalogPage.module.css'
 
@@ -16,6 +17,8 @@ export const GamesCatalogPage: React.FC = () => {
   const [selectedPublisher, setSelectedPublisher] = useState<string>('')
   const [selectedGenre, setSelectedGenre] = useState<string>('')
   const [selectedPlatform, setSelectedPlatform] = useState<string>('')
+  const [currentPage, setCurrentPage] = useState<number>(1)
+  const pageSize = 12
 
   useEffect(() => {
     async function loadData() {
@@ -119,6 +122,39 @@ export const GamesCatalogPage: React.FC = () => {
     })
   }, [games, searchTitle, selectedYear, selectedPublisher, selectedGenre, selectedPlatform])
 
+  // Reset to page 1 whenever any filter changes via event handlers
+  const handleSearchTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchTitle(e.target.value)
+    setCurrentPage(1)
+  }
+  const handleSelectedYearChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSelectedYear(e.target.value)
+    setCurrentPage(1)
+  }
+  const handleSelectedPublisherChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    setSelectedPublisher(e.target.value)
+    setCurrentPage(1)
+  }
+  const handleSelectedGenreChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    setSelectedGenre(e.target.value)
+    setCurrentPage(1)
+  }
+  const handleSelectedPlatformChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    setSelectedPlatform(e.target.value)
+    setCurrentPage(1)
+  }
+
+  const totalPages = Math.ceil(filteredGames.length / pageSize)
+  const paginatedGames = filteredGames.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize
+  )
+
+  const handlePageChange = (newPage: number) => {
+    setCurrentPage(newPage)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
   const isAnyFilterActive = Boolean(
     searchTitle.trim() !== '' ||
     selectedYear.trim() !== '' ||
@@ -155,7 +191,7 @@ export const GamesCatalogPage: React.FC = () => {
               className={styles.searchInput}
               placeholder="Buscar por título..."
               value={searchTitle}
-              onChange={(e) => setSearchTitle(e.target.value)}
+              onChange={handleSearchTitleChange}
             />
           </div>
         </div>
@@ -167,7 +203,7 @@ export const GamesCatalogPage: React.FC = () => {
               className={styles.filterInput}
               placeholder="Ano (ex: 1995)"
               value={selectedYear}
-              onChange={(e) => setSelectedYear(e.target.value)}
+              onChange={handleSelectedYearChange}
             />
           </div>
 
@@ -175,7 +211,7 @@ export const GamesCatalogPage: React.FC = () => {
             <select
               className={styles.filterSelect}
               value={selectedPublisher}
-              onChange={(e) => setSelectedPublisher(e.target.value)}
+              onChange={handleSelectedPublisherChange}
             >
               <option value="">Todas as publicadoras</option>
               {availablePublishers.map((pub) => (
@@ -188,7 +224,7 @@ export const GamesCatalogPage: React.FC = () => {
             <select
               className={styles.filterSelect}
               value={selectedGenre}
-              onChange={(e) => setSelectedGenre(e.target.value)}
+              onChange={handleSelectedGenreChange}
             >
               <option value="">Todos os gêneros</option>
               {availableGenres.map((gen) => (
@@ -201,7 +237,7 @@ export const GamesCatalogPage: React.FC = () => {
             <select
               className={styles.filterSelect}
               value={selectedPlatform}
-              onChange={(e) => setSelectedPlatform(e.target.value)}
+              onChange={handleSelectedPlatformChange}
             >
               <option value="">Todas as plataformas</option>
               {availablePlatforms.map((plat) => (
@@ -239,40 +275,48 @@ export const GamesCatalogPage: React.FC = () => {
             )}
           </div>
         ) : (
-          <div className={styles.gamesGrid}>
-            {filteredGames.map((game) => (
-              <article key={game.id} className={`retro-card ${styles.gameCard}`}>
-                <div className={styles.cardCoverWrapper}>
-                  {game.coverImageId ? (
-                    <img src={getImageUrl(game.coverImageId)} alt={game.title} className={styles.coverImage} loading="lazy" />
-                  ) : game.coverImageUrl ? (
-                    <img src={game.coverImageUrl} alt={game.title} className={styles.coverImage} loading="lazy" />
-                  ) : (
-                    <div className={styles.coverPlaceholder}><Gamepad2 size={36} /></div>
-                  )}
-                  {game.releaseYear && (
-                    <span className={styles.yearBadge}><Calendar size={12} /> {game.releaseYear}</span>
-                  )}
-                </div>
-
-                <div className={styles.cardBody}>
-                  <h2 className={styles.gameTitle}><Link to={`/games/${game.slug}`}>{game.title}</Link></h2>
-                  {game.publisher && (
-                    <div className={styles.publisherRow}><Building2 size={13} /><span>{game.publisher.name}</span></div>
-                  )}
-                  {game.genres.length > 0 && (
-                    <div className={styles.badgeGroup}>
-                      {game.genres.map((g) => (<span key={g.id} className={styles.badge}>{g.name}</span>))}
-                    </div>
-                  )}
-                  <div className={styles.cardFooter}>
-                    <Link to={`/games/${game.slug}`} className={styles.detailsLink}>
-                      Ver Análises <ArrowRight size={14} />
-                    </Link>
+          <div>
+            <div className={styles.gamesGrid}>
+              {paginatedGames.map((game) => (
+                <article key={game.id} className={`retro-card ${styles.gameCard}`}>
+                  <div className={styles.cardCoverWrapper}>
+                    {game.coverImageId ? (
+                      <img src={getImageUrl(game.coverImageId)} alt={game.title} className={styles.coverImage} loading="lazy" />
+                    ) : game.coverImageUrl ? (
+                      <img src={game.coverImageUrl} alt={game.title} className={styles.coverImage} loading="lazy" />
+                    ) : (
+                      <div className={styles.coverPlaceholder}><Gamepad2 size={36} /></div>
+                    )}
+                    {game.releaseYear && (
+                      <span className={styles.yearBadge}><Calendar size={12} /> {game.releaseYear}</span>
+                    )}
                   </div>
-                </div>
-              </article>
-            ))}
+
+                  <div className={styles.cardBody}>
+                    <h2 className={styles.gameTitle}><Link to={`/games/${game.slug}`}>{game.title}</Link></h2>
+                    {game.publisher && (
+                      <div className={styles.publisherRow}><Building2 size={13} /><span>{game.publisher.name}</span></div>
+                    )}
+                    {game.genres.length > 0 && (
+                      <div className={styles.badgeGroup}>
+                        {game.genres.map((g) => (<span key={g.id} className={styles.badge}>{g.name}</span>))}
+                      </div>
+                    )}
+                    <div className={styles.cardFooter}>
+                      <Link to={`/games/${game.slug}`} className={styles.detailsLink}>
+                        Ver Análises <ArrowRight size={14} />
+                      </Link>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={handlePageChange}
+            />
           </div>
         )}
       </section>

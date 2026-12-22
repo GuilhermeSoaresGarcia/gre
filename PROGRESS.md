@@ -16,6 +16,8 @@
   * Fixed italic Markdown rendering (`em`, `i`, and toolbar button wrapping selected text cleanly with `*texto*`).
   * Allowed saving partial drafts in `ReviewsManager.tsx` (conditional `required` attributes when published is unchecked and graceful fallback `"Sem jogo vinculado"`).
   * Implemented RAWG API auto-fill in `GamesManager.tsx` (`VITE_RAWG_API_KEY` search dropdown, cover thumbnail, release year, publisher, genres, platforms matching, and metadata creation hints).
+- [x] Built reusable `<Pagination />` component in Brazilian Portuguese (`pt-BR`) and integrated client-side pagination across `HomePage` (9 reviews/page), `GamesCatalogPage` (12 games/page with filter resets), `GamesManager` (10 games/page with search title reset), and `ReviewsManager` (10 reviews/page).
+- [x] Verified zero TypeScript or ESLint errors (`npm run lint` & `npm run build`).
 
 ## Next Steps
 - [ ] Deploy to Vercel and add Vercel URL to `CORS_ALLOWED_ORIGINS` on Render

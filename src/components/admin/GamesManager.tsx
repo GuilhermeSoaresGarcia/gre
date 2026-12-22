@@ -3,6 +3,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { gamesApi, publishersApi, genresApi, platformsApi, getImageUrl, imagesApi } from '../../api/endpoints'
 import type { Game, Publisher, Genre, Platform } from '../../types/api'
 import { Gamepad2, Edit2, Trash2, Check, AlertTriangle, Image as ImageIcon, Search } from 'lucide-react'
+import { Pagination } from '../../components/Pagination'
 import styles from './GamesManager.module.css'
 
 export const GamesManager: React.FC = () => {
@@ -26,12 +27,29 @@ export const GamesManager: React.FC = () => {
   const [selectedPlatformIds, setSelectedPlatformIds] = useState<number[]>([])
   const [isUploadingImage, setIsUploadingImage] = useState<boolean>(false)
   const [searchTitle, setSearchTitle] = useState<string>('')
+  const [currentPage, setCurrentPage] = useState<number>(1)
+  const pageSize = 10
 
   const filteredGames = useMemo(() => {
     if (!searchTitle.trim()) return games
     const query = searchTitle.toLowerCase().trim()
     return games.filter(game => game.title.toLowerCase().includes(query))
   }, [games, searchTitle])
+
+  const totalPages = Math.ceil(filteredGames.length / pageSize)
+  const paginatedGames = filteredGames.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize
+  )
+
+  const handlePageChange = (newPage: number) => {
+    setCurrentPage(newPage)
+  }
+
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchTitle(e.target.value)
+    setCurrentPage(1)
+  }
 
   useEffect(() => {
     let active = true
@@ -535,7 +553,7 @@ export const GamesManager: React.FC = () => {
             <input
               type="text"
               value={searchTitle}
-              onChange={e => setSearchTitle(e.target.value)}
+              onChange={handleSearchChange}
               placeholder="Filtrar jogos por título..."
               className={styles.searchInput}
             />
@@ -568,14 +586,14 @@ export const GamesManager: React.FC = () => {
               </tr>
             </thead>
             <tbody>
-              {filteredGames.length === 0 ? (
+              {paginatedGames.length === 0 ? (
                 <tr>
                   <td colSpan={7} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '2rem' }}>
                     {games.length === 0 ? 'Nenhum jogo cadastrado.' : 'Nenhum jogo encontrado com o filtro informado.'}
                   </td>
                 </tr>
               ) : (
-                filteredGames.map(game => (
+                paginatedGames.map(game => (
                   <tr key={game.id}>
                     <td>
                       <div className={styles.thumbWrapper}>
@@ -628,6 +646,12 @@ export const GamesManager: React.FC = () => {
             </tbody>
           </table>
         </div>
+
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={handlePageChange}
+        />
       </div>
     </div>
   )

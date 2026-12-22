@@ -3,6 +3,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { reviewsApi, gamesApi, publishersApi, genresApi, platformsApi, playEnvironmentsApi, imagesApi } from '../../api/endpoints'
 import type { Review, Game, PlayEnvironment } from '../../types/api'
 import { StarRating } from '../../components/StarRating'
+import { Pagination } from '../../components/Pagination'
 import { Edit2, Trash2, Check, AlertTriangle, Bold, Italic, Heading2, List, Image as ImageIcon, Eye, Code, Gamepad2 } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import styles from './ReviewsManager.module.css'
@@ -33,6 +34,18 @@ export const ReviewsManager: React.FC = () => {
   const [published, setPublished] = useState<boolean>(false)
   const [isPreviewMode, setIsPreviewMode] = useState<boolean>(false)
   const [isUploadingImage, setIsUploadingImage] = useState<boolean>(false)
+  const [currentPage, setCurrentPage] = useState<number>(1)
+  const pageSize = 10
+
+  const totalPages = Math.ceil(reviews.length / pageSize)
+  const paginatedReviews = reviews.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize
+  )
+
+  const handlePageChange = (newPage: number) => {
+    setCurrentPage(newPage)
+  }
 
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const rawgApiKey = import.meta.env.VITE_RAWG_API_KEY as string | undefined
@@ -671,14 +684,14 @@ export const ReviewsManager: React.FC = () => {
               </tr>
             </thead>
             <tbody>
-              {reviews.length === 0 ? (
+              {paginatedReviews.length === 0 ? (
                 <tr>
                   <td colSpan={6} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '2rem' }}>
                     Nenhuma análise encontrada.
                   </td>
                 </tr>
               ) : (
-                reviews.map(review => (
+                paginatedReviews.map(review => (
                   <tr key={review.id}>
                     <td>
                       <span className={`${styles.statusBadge} ${review.published ? styles.publishedBadge : styles.draftBadge}`}>
@@ -705,6 +718,12 @@ export const ReviewsManager: React.FC = () => {
             </tbody>
           </table>
         </div>
+
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={handlePageChange}
+        />
       </div>
     </div>
   )
