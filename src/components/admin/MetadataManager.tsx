@@ -8,7 +8,8 @@ import styles from './MetadataManager.module.css'
 type MetadataTab = 'publishers' | 'genres' | 'platforms' | 'playEnvironments'
 
 export const MetadataManager: React.FC = () => {
-  const { token } = useAuth()
+  const { token, userProfile } = useAuth()
+  const isAdmin = userProfile?.role === 'ADMIN'
   const [activeSubTab, setActiveSubTab] = useState<MetadataTab>('publishers')
   const [pubs, setPubs] = useState<Publisher[]>([])
   const [gens, setGens] = useState<Genre[]>([])
@@ -105,7 +106,9 @@ export const MetadataManager: React.FC = () => {
       else if (activeSubTab === 'playEnvironments') await playEnvironmentsApi.delete(id, token)
       setSuccess('Excluído!'); await loadData()
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Erro ao excluir.')
+      const errorMsg = err instanceof Error ? err.message : 'Erro ao excluir.'
+      setError(errorMsg)
+      window.alert(errorMsg)
     }
   }
 
@@ -145,20 +148,75 @@ export const MetadataManager: React.FC = () => {
         <div className={`retro-card ${styles.tableCard}`}>
           <table className={styles.table}>
             <thead>
-              <tr><th>ID</th><th>Nome</th><th>Slug</th>{activeSubTab === 'playEnvironments' && <th>URL</th>}<th style={{ textAlign: 'right' }}>Ações</th></tr>
+              <tr>
+                <th>ID</th>
+                <th>Nome</th>
+                <th>Slug</th>
+                {activeSubTab === 'playEnvironments' && <th>URL</th>}
+                {isAdmin && <th style={{ textAlign: 'right' }}>Ações</th>}
+              </tr>
             </thead>
             <tbody>
               {activeSubTab === 'publishers' && pubs.map(i => (
-                <tr key={i.id}><td>#{i.id}</td><td><strong>{i.name}</strong></td><td><code>{i.slug}</code></td><td style={{ textAlign: 'right' }}><div className={styles.tableActions}><button type="button" onClick={() => handleEdit(i)} className={styles.iconBtn}><Edit2 size={14} /></button><button type="button" onClick={() => handleDelete(i.id)} className={`${styles.iconBtn} ${styles.dangerBtn}`}><Trash2 size={14} /></button></div></td></tr>
+                <tr key={i.id}>
+                  <td>#{i.id}</td>
+                  <td><strong>{i.name}</strong></td>
+                  <td><code>{i.slug}</code></td>
+                  {isAdmin && (
+                    <td style={{ textAlign: 'right' }}>
+                      <div className={styles.tableActions}>
+                        <button type="button" onClick={() => handleEdit(i)} className={styles.iconBtn} title="Editar"><Edit2 size={14} /></button>
+                        <button type="button" onClick={() => handleDelete(i.id)} className={`${styles.iconBtn} ${styles.dangerBtn}`} title="Excluir"><Trash2 size={14} /></button>
+                      </div>
+                    </td>
+                  )}
+                </tr>
               ))}
               {activeSubTab === 'genres' && gens.map(i => (
-                <tr key={i.id}><td>#{i.id}</td><td><strong>{i.name}</strong></td><td><code>{i.slug}</code></td><td style={{ textAlign: 'right' }}><div className={styles.tableActions}><button type="button" onClick={() => handleEdit(i)} className={styles.iconBtn}><Edit2 size={14} /></button><button type="button" onClick={() => handleDelete(i.id)} className={`${styles.iconBtn} ${styles.dangerBtn}`}><Trash2 size={14} /></button></div></td></tr>
+                <tr key={i.id}>
+                  <td>#{i.id}</td>
+                  <td><strong>{i.name}</strong></td>
+                  <td><code>{i.slug}</code></td>
+                  {isAdmin && (
+                    <td style={{ textAlign: 'right' }}>
+                      <div className={styles.tableActions}>
+                        <button type="button" onClick={() => handleEdit(i)} className={styles.iconBtn} title="Editar"><Edit2 size={14} /></button>
+                        <button type="button" onClick={() => handleDelete(i.id)} className={`${styles.iconBtn} ${styles.dangerBtn}`} title="Excluir"><Trash2 size={14} /></button>
+                      </div>
+                    </td>
+                  )}
+                </tr>
               ))}
               {activeSubTab === 'platforms' && plats.map(i => (
-                <tr key={i.id}><td>#{i.id}</td><td><strong>{i.name}</strong></td><td><code>{i.slug}</code></td><td style={{ textAlign: 'right' }}><div className={styles.tableActions}><button type="button" onClick={() => handleEdit(i)} className={styles.iconBtn}><Edit2 size={14} /></button><button type="button" onClick={() => handleDelete(i.id)} className={`${styles.iconBtn} ${styles.dangerBtn}`}><Trash2 size={14} /></button></div></td></tr>
+                <tr key={i.id}>
+                  <td>#{i.id}</td>
+                  <td><strong>{i.name}</strong></td>
+                  <td><code>{i.slug}</code></td>
+                  {isAdmin && (
+                    <td style={{ textAlign: 'right' }}>
+                      <div className={styles.tableActions}>
+                        <button type="button" onClick={() => handleEdit(i)} className={styles.iconBtn} title="Editar"><Edit2 size={14} /></button>
+                        <button type="button" onClick={() => handleDelete(i.id)} className={`${styles.iconBtn} ${styles.dangerBtn}`} title="Excluir"><Trash2 size={14} /></button>
+                      </div>
+                    </td>
+                  )}
+                </tr>
               ))}
               {activeSubTab === 'playEnvironments' && envs.map(i => (
-                <tr key={i.id}><td>#{i.id}</td><td><strong>{i.name}</strong></td><td><code>{i.slug}</code></td><td>{i.url ? <a href={i.url} target="_blank" rel="noopener noreferrer">{i.url}</a> : '-'}</td><td style={{ textAlign: 'right' }}><div className={styles.tableActions}><button type="button" onClick={() => handleEdit(i)} className={styles.iconBtn}><Edit2 size={14} /></button><button type="button" onClick={() => handleDelete(i.id)} className={`${styles.iconBtn} ${styles.dangerBtn}`}><Trash2 size={14} /></button></div></td></tr>
+                <tr key={i.id}>
+                  <td>#{i.id}</td>
+                  <td><strong>{i.name}</strong></td>
+                  <td><code>{i.slug}</code></td>
+                  <td>{i.url ? <a href={i.url} target="_blank" rel="noopener noreferrer">{i.url}</a> : '-'}</td>
+                  {isAdmin && (
+                    <td style={{ textAlign: 'right' }}>
+                      <div className={styles.tableActions}>
+                        <button type="button" onClick={() => handleEdit(i)} className={styles.iconBtn} title="Editar"><Edit2 size={14} /></button>
+                        <button type="button" onClick={() => handleDelete(i.id)} className={`${styles.iconBtn} ${styles.dangerBtn}`} title="Excluir"><Trash2 size={14} /></button>
+                      </div>
+                    </td>
+                  )}
+                </tr>
               ))}
             </tbody>
           </table>

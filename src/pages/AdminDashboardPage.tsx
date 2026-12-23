@@ -19,6 +19,8 @@ export const AdminDashboardPage: React.FC = () => {
   const [pendingCount, setPendingCount] = useState<number>(0)
 
   const isAdmin = userProfile?.role === 'ADMIN'
+  const isReviewer = userProfile?.role === 'REVIEWER'
+  const isApprovedReviewer = isReviewer && userProfile?.status === 'APPROVED'
   const isPendingOrRejected = userProfile?.status === 'PENDING' || userProfile?.status === 'REJECTED'
 
   const handleLogout = async () => {
@@ -48,11 +50,11 @@ export const AdminDashboardPage: React.FC = () => {
     startTransition(() => {
       if (isPendingOrRejected) {
         setActiveTab('profile')
-      } else if (isAdmin && activeTab !== 'approvals' && activeTab !== 'metadata' && activeTab !== 'games' && activeTab !== 'reviews' && activeTab !== 'profile') {
+      } else if ((isAdmin || isApprovedReviewer) && activeTab !== 'approvals' && activeTab !== 'metadata' && activeTab !== 'games' && activeTab !== 'reviews' && activeTab !== 'profile') {
         setActiveTab('reviews')
       }
     })
-  }, [isAdmin, isPendingOrRejected, activeTab])
+  }, [isAdmin, isApprovedReviewer, isPendingOrRejected, activeTab])
 
   const username = userProfile?.username || 'Usuário'
   const role = userProfile?.role || 'REVIEWER'
@@ -95,22 +97,28 @@ export const AdminDashboardPage: React.FC = () => {
 
         <nav className={styles.tabNav}>
           {isAdmin && (
+            <button type="button" onClick={() => setActiveTab('approvals')} className={`${styles.tabButton} ${activeTab === 'approvals' ? styles.activeTab : ''}`}>
+              <UserCheck size={16} /> Aprovações
+              {pendingCount > 0 && <span className={styles.counterBadge}>{pendingCount}</span>}
+            </button>
+          )}
+
+          {(isAdmin || isApprovedReviewer) && (
             <>
-              <button type="button" onClick={() => setActiveTab('approvals')} className={`${styles.tabButton} ${activeTab === 'approvals' ? styles.activeTab : ''}`}>
-                <UserCheck size={16} /> Aprovações
-                {pendingCount > 0 && <span className={styles.counterBadge}>{pendingCount}</span>}
-              </button>
               <button type="button" onClick={() => setActiveTab('metadata')} className={`${styles.tabButton} ${activeTab === 'metadata' ? styles.activeTab : ''}`}>
                 <Layers size={16} /> Metadados
               </button>
               <button type="button" onClick={() => setActiveTab('games')} className={`${styles.tabButton} ${activeTab === 'games' ? styles.activeTab : ''}`}>
                 <Gamepad2 size={16} /> Jogos
               </button>
+              <button type="button" onClick={() => setActiveTab('reviews')} className={`${styles.tabButton} ${activeTab === 'reviews' ? styles.activeTab : ''}`}>
+                <FileText size={16} /> Análises
+              </button>
             </>
           )}
 
-          {(!isPendingOrRejected || isAdmin) && (
-            <button type="button" onClick={() => setActiveTab('reviews')} className={`${styles.tabButton} ${activeTab === 'reviews' ? styles.activeTab : ''}`}>
+          {isPendingOrRejected && (
+            <button type="button" onClick={() => setActiveTab('reviews')} className={`${styles.tabButton} ${activeTab === 'reviews' ? styles.activeTab : ''}`} style={{ display: 'none' }}>
               <FileText size={16} /> Análises
             </button>
           )}
@@ -122,9 +130,9 @@ export const AdminDashboardPage: React.FC = () => {
 
         <section className={styles.contentSection}>
           {isAdmin && activeTab === 'approvals' && <UserApprovalsManager />}
-          {isAdmin && activeTab === 'metadata' && <MetadataManager />}
-          {isAdmin && activeTab === 'games' && <GamesManager />}
-          {(!isPendingOrRejected || isAdmin) && activeTab === 'reviews' && <ReviewsManager />}
+          {(isAdmin || isApprovedReviewer) && activeTab === 'metadata' && <MetadataManager />}
+          {(isAdmin || isApprovedReviewer) && activeTab === 'games' && <GamesManager />}
+          {(isAdmin || isApprovedReviewer) && activeTab === 'reviews' && <ReviewsManager />}
           {activeTab === 'profile' && <MyProfileManager />}
         </section>
       </div>

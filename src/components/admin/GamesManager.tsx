@@ -7,7 +7,8 @@ import { Pagination } from '../../components/Pagination'
 import styles from './GamesManager.module.css'
 
 export const GamesManager: React.FC = () => {
-  const { token } = useAuth()
+  const { token, userProfile } = useAuth()
+  const isAdmin = userProfile?.role === 'ADMIN'
   const [games, setGames] = useState<Game[]>([])
   const [publishers, setPublishers] = useState<Publisher[]>([])
   const [genres, setGenres] = useState<Genre[]>([])
@@ -333,7 +334,9 @@ export const GamesManager: React.FC = () => {
       setSuccess('Jogo excluído com sucesso!')
       await loadGamesAndMetadata()
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Erro ao excluir jogo.')
+      const errorMsg = err instanceof Error ? err.message : 'Erro ao excluir jogo.'
+      setError(errorMsg)
+      window.alert(errorMsg)
     }
   }
 
@@ -582,13 +585,13 @@ export const GamesManager: React.FC = () => {
                 <th>Ano</th>
                 <th>Gêneros</th>
                 <th>Plataformas</th>
-                <th style={{ textAlign: 'right' }}>Ações</th>
+                {isAdmin && <th style={{ textAlign: 'right' }}>Ações</th>}
               </tr>
             </thead>
             <tbody>
               {paginatedGames.length === 0 ? (
                 <tr>
-                  <td colSpan={7} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '2rem' }}>
+                  <td colSpan={isAdmin ? 7 : 6} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '2rem' }}>
                     {games.length === 0 ? 'Nenhum jogo cadastrado.' : 'Nenhum jogo encontrado com o filtro informado.'}
                   </td>
                 </tr>
@@ -630,16 +633,18 @@ export const GamesManager: React.FC = () => {
                         )}
                       </div>
                     </td>
-                    <td style={{ textAlign: 'right' }}>
-                      <div className={styles.tableActions}>
-                        <button type="button" onClick={() => handleEdit(game)} className={styles.iconBtn} title="Editar">
-                          <Edit2 size={14} />
-                        </button>
-                        <button type="button" onClick={() => handleDelete(game.id)} className={`${styles.iconBtn} ${styles.dangerBtn}`} title="Excluir">
-                          <Trash2 size={14} />
-                        </button>
-                      </div>
-                    </td>
+                    {isAdmin && (
+                      <td style={{ textAlign: 'right' }}>
+                        <div className={styles.tableActions}>
+                          <button type="button" onClick={() => handleEdit(game)} className={styles.iconBtn} title="Editar">
+                            <Edit2 size={14} />
+                          </button>
+                          <button type="button" onClick={() => handleDelete(game.id)} className={`${styles.iconBtn} ${styles.dangerBtn}`} title="Excluir">
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 ))
               )}

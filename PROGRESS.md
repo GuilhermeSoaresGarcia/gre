@@ -20,6 +20,12 @@
 - [x] Created public Reviewer Profile page (`ReviewerProfilePage.tsx` & `ReviewerProfilePage.module.css`) at route `/reviewers/:id` in Brazilian Portuguese (`pt-BR`) with top profile header card (circular avatar `72px x 72px`, author username, publication counter, and author bio), back link `"← Voltar para Análises"`, and author's published reviews grid with client-side pagination (`9` reviews/page) and clean empty state.
 - [x] Made reviewer chips clickable across `HomePage.tsx`, `GameDetailPage.tsx`, and `ReviewDetailPage.tsx` pointing to `/reviewers/:id` (using `e.stopPropagation()` on review cards).
 - [x] Added support for embedding YouTube videos inside Markdown reviews (`src/components/YouTubeEmbed.tsx` & `.module.css`), with custom link rendering in `ReactMarkdown` on `ReviewDetailPage` and `ReviewsManager`, and an editor toolbar button with Portuguese prompt/validation (`pt-BR`).
+- [x] Updated `AdminDashboardPage`, `MetadataManager`, `GamesManager`, and `ReviewsManager` in Brazilian Portuguese (`pt-BR`) for updated `ADMIN` vs `REVIEWER` permissions:
+  * Showed `Metadados` and `Jogos` tabs to approved `REVIEWER` users while keeping `Aprovações` strictly for `ADMIN`.
+  * Restricted Edit and Delete actions on `MetadataManager` and `GamesManager` to `ADMIN` only, while allowing `REVIEWER` users to use the Create forms.
+  * Configured clear Portuguese alerts (`window.alert(...)`) when metadata or game deletion fails due to foreign key constraints or backend error messages.
+  * Added the `"Autor"` column to `ReviewsManager` table (`review.authorUsername || 'Equipe'`) and enabled Edit/Delete actions for `ADMIN` on all reviews and for `REVIEWER` on their own reviews.
+
 - [x] Verified zero TypeScript or ESLint errors (`npm run lint` & `npm run build`).
 - [x] Verified zero TypeScript or ESLint errors (`npm run lint` & `npm run build`).
 

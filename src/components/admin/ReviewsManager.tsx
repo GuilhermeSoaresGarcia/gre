@@ -12,6 +12,8 @@ import styles from './ReviewsManager.module.css'
 
 export const ReviewsManager: React.FC = () => {
   const { token, userProfile } = useAuth()
+  const isAdmin = userProfile?.role === 'ADMIN'
+  const currentUserId = userProfile?.id
   const [reviews, setReviews] = useState<Review[]>([])
   const [games, setGames] = useState<Game[]>([])
   const [playEnvs, setPlayEnvs] = useState<PlayEnvironment[]>([])
@@ -740,29 +742,36 @@ export const ReviewsManager: React.FC = () => {
                   </td>
                 </tr>
               ) : (
-                paginatedReviews.map(review => (
-                  <tr key={review.id}>
-                    <td>
-                      <span className={`${styles.statusBadge} ${review.published ? styles.publishedBadge : styles.draftBadge}`}>
-                        {review.published ? 'Publicado' : 'Rascunho'}
-                      </span>
-                    </td>
-                    <td><strong>{review.gameTitle || <span className={styles.muted}>Sem jogo vinculado</span>}</strong></td>
-                    <td>{review.title}</td>
-                    <td><StarRating value={review.rating} showScore={true} /></td>
-                    <td><span className={styles.authorText}>{review.authorUsername || 'Admin'}</span></td>
-                    <td style={{ textAlign: 'right' }}>
-                      <div className={styles.tableActions}>
-                        <button type="button" onClick={() => handleEdit(review)} className={styles.iconBtn} title="Editar">
-                          <Edit2 size={14} />
-                        </button>
-                        <button type="button" onClick={() => handleDelete(review.id)} className={`${styles.iconBtn} ${styles.dangerBtn}`} title="Excluir">
-                          <Trash2 size={14} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
+                paginatedReviews.map(review => {
+                  const canManage = isAdmin || (review.authorId && currentUserId && review.authorId === currentUserId)
+                  return (
+                    <tr key={review.id}>
+                      <td>
+                        <span className={`${styles.statusBadge} ${review.published ? styles.publishedBadge : styles.draftBadge}`}>
+                          {review.published ? 'Publicado' : 'Rascunho'}
+                        </span>
+                      </td>
+                      <td><strong>{review.gameTitle || <span className={styles.muted}>Sem jogo vinculado</span>}</strong></td>
+                      <td>{review.title}</td>
+                      <td><StarRating value={review.rating} showScore={true} /></td>
+                      <td><span className={styles.authorText}>{review.authorUsername || 'Equipe'}</span></td>
+                      <td style={{ textAlign: 'right' }}>
+                        {canManage ? (
+                          <div className={styles.tableActions}>
+                            <button type="button" onClick={() => handleEdit(review)} className={styles.iconBtn} title="Editar">
+                              <Edit2 size={14} />
+                            </button>
+                            <button type="button" onClick={() => handleDelete(review.id)} className={`${styles.iconBtn} ${styles.dangerBtn}`} title="Excluir">
+                              <Trash2 size={14} />
+                            </button>
+                          </div>
+                        ) : (
+                          <span className={styles.muted}>-</span>
+                        )}
+                      </td>
+                    </tr>
+                  )
+                })
               )}
             </tbody>
           </table>
