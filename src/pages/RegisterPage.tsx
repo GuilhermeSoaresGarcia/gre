@@ -20,6 +20,10 @@ export const RegisterPage: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const navigate = useNavigate()
 
+  const devBypassEnabled =
+    import.meta.env.VITE_DEV_BYPASS_TOKEN === 'true' ||
+    Boolean(import.meta.env.VITE_DEV_BYPASS_TOKEN)
+
   const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
@@ -40,6 +44,14 @@ export const RegisterPage: React.FC = () => {
     setSuccessMessage(null)
     setIsSubmitting(true)
     try {
+      if (devBypassEnabled) {
+        const devToken = 'dev-user.' + btoa(email.trim().toLowerCase()).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+        await usersApi.register({ email, password, username, bio: bio || undefined, avatarBase64: avatarBase64 || undefined, avatarContentType: avatarContentType || undefined }, devToken)
+        setSuccessMessage('Cadastro realizado! Conta criada com status PENDING (aguardando aprovação).')
+        setTimeout(() => navigate('/login'), 4000)
+        return
+      }
+
       const { data: signUpData, error: signUpError } = await supabase.auth.signUp({ email, password })
       if (signUpError) throw signUpError
       const session = signUpData.session

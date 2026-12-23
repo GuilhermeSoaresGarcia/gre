@@ -132,9 +132,9 @@ export const usersApi = {
     return apiFetch<UserProfile[]>(`/users${query}`, { token })
   },
   approve: (id: number, token: string) =>
-    apiFetch<UserProfile>(`/users/${id}/approve`, { method: 'POST', token }),
+    apiFetch<UserProfile>(`/users/${id}/approve`, { method: 'PATCH', token }),
   reject: (id: number, token: string) =>
-    apiFetch<UserProfile>(`/users/${id}/reject`, { method: 'POST', token }),
+    apiFetch<UserProfile>(`/users/${id}/reject`, { method: 'PATCH', token }),
 }
 
 // Images

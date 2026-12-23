@@ -35,14 +35,30 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     async function initAuth() {
       // 1. Check Dev Bypass Session Storage first
-      if (devBypassEnabled && sessionStorage.getItem(DEV_STORAGE_KEY) === 'dev-admin') {
-        if (isMounted) {
-          setToken('dev-admin')
-          setUserEmail('dev-admin@grb.local')
-          await fetchProfile('dev-admin')
-          setIsLoading(false)
+      if (devBypassEnabled) {
+        const storedDevToken = sessionStorage.getItem(DEV_STORAGE_KEY)
+        if (storedDevToken) {
+          if (isMounted) {
+            setToken(storedDevToken)
+            if (storedDevToken === 'dev-admin') {
+              setUserEmail('dev-admin@grb.local')
+            } else if (storedDevToken.startsWith('dev-user.')) {
+              try {
+                const base64Part = storedDevToken.replace('dev-user.', '').replace(/-/g, '+').replace(/_/g, '/')
+                const padded = base64Part + '='.repeat((4 - (base64Part.length % 4)) % 4)
+                const decodedEmail = atob(padded)
+                setUserEmail(decodedEmail)
+              } catch {
+                setUserEmail(null)
+              }
+            } else if (storedDevToken.startsWith('dev-user:')) {
+              setUserEmail(storedDevToken.replace('dev-user:', ''))
+            }
+            await fetchProfile(storedDevToken)
+            setIsLoading(false)
+          }
+          return
         }
-        return
       }
 
       // 2. Check Supabase Session
@@ -66,14 +82,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
         if (!isMounted) return
         if (session) {
-          if (!(devBypassEnabled && sessionStorage.getItem(DEV_STORAGE_KEY) === 'dev-admin')) {
+          if (!(devBypassEnabled && sessionStorage.getItem(DEV_STORAGE_KEY))) {
             const accessToken = session.access_token
             setToken(accessToken)
             setUserEmail(session.user?.email || null)
             await fetchProfile(accessToken)
           }
         } else {
-          if (!(devBypassEnabled && sessionStorage.getItem(DEV_STORAGE_KEY) === 'dev-admin')) {
+          if (!(devBypassEnabled && sessionStorage.getItem(DEV_STORAGE_KEY))) {
             setToken(null)
             setUserEmail(null)
             setUserProfile(null)
@@ -120,6 +136,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     fetchProfile('dev-admin')
   }
 
+  const loginAsDevUser = (email: string) => {
+    if (!devBypassEnabled) {
+      throw new Error('Dev bypass token mode is not enabled in environment config.')
+    }
+    const trimmedEmail = email.trim().toLowerCase()
+    const devToken = 'dev-user.' + btoa(trimmedEmail).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+    sessionStorage.setItem(DEV_STORAGE_KEY, devToken)
+    setToken(devToken)
+    setUserEmail(trimmedEmail)
+    fetchProfile(devToken)
+  }
+
   const logout = async () => {
     sessionStorage.removeItem(DEV_STORAGE_KEY)
     try {
@@ -142,6 +170,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isLoading,
         loginWithSupabase,
         loginAsDevAdmin,
+        loginAsDevUser,
         logout,
         refreshProfile,
       }}

@@ -10,7 +10,7 @@ export const LoginPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const { loginWithSupabase, loginAsDevAdmin } = useAuth()
+  const { loginWithSupabase, loginAsDevAdmin, loginAsDevUser } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -26,6 +26,12 @@ export const LoginPage: React.FC = () => {
     setIsSubmitting(true)
 
     try {
+      if (devBypassEnabled && email.trim()) {
+        loginAsDevUser(email)
+        navigate(fromPath, { replace: true })
+        return
+      }
+
       await loginWithSupabase(email, password)
       navigate(fromPath, { replace: true })
     } catch (err: unknown) {

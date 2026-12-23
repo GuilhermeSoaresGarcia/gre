@@ -9,6 +9,7 @@ export interface AuthContextType {
   isLoading: boolean
   loginWithSupabase: (email: string, password: string) => Promise<void>
   loginAsDevAdmin: () => void
+  loginAsDevUser: (email: string) => void
   logout: () => Promise<void>
   refreshProfile: () => Promise<void>
 }
