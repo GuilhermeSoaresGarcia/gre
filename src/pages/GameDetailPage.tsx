@@ -170,9 +170,6 @@ export const GameDetailPage: React.FC = () => {
                       )
                     })()}
                   </div>
-                  <Link to={`/reviews/${review.id}`} className={styles.readMoreLink}>
-                    Ler Análise Completa →
-                  </Link>
                 </div>
               </article>
             ))}

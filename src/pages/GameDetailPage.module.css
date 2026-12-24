@@ -279,17 +279,6 @@
   font-weight: 500;
 }
 
-.readMoreLink {
-  font-family: var(--font-display);
-  font-weight: 500;
-  color: var(--text-primary);
-  text-decoration: none;
-}
-
-.readMoreLink:hover {
-  text-decoration: underline;
-}
-
 .errorBox {
   background-color: rgba(239, 68, 68, 0.05);
   border: 1px solid rgba(239, 68, 68, 0.2);
@@ -299,5 +288,6 @@
   text-align: center;
   font-size: 0.9rem;
 }
+
 
 
