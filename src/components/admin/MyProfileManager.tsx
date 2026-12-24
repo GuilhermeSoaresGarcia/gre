@@ -1,8 +1,10 @@
 import React, { useState } from 'react'
 import { useAuth } from '../../hooks/useAuth'
 import { usersApi, getUserAvatarUrl, resolveApiUrl } from '../../api/endpoints'
+import { supabase } from '../../api/supabase'
 
 import { resizeAvatarImage } from '../../utils/avatarResizer'
+import { KeyRound } from 'lucide-react'
 import { User, Mail, FileText, Image as ImageIcon, CheckCircle2, AlertTriangle, Shield, Clock } from 'lucide-react'
 import styles from './MyProfileManager.module.css'
 
@@ -41,6 +43,13 @@ export const MyProfileManager: React.FC = () => {
 
 
   const [error, setError] = useState<string | null>(null)
+  // Password change states
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [passwordError, setPasswordError] = useState<string | null>(null)
+  const [passwordSuccess, setPasswordSuccess] = useState<string | null>(null)
+  const [isUpdatingPassword, setIsUpdatingPassword] = useState(false)
+
   const [success, setSuccess] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -89,6 +98,44 @@ export const MyProfileManager: React.FC = () => {
       setError(err instanceof Error ? err.message : 'Falha ao atualizar o perfil.')
     } finally {
       setIsSubmitting(false)
+    }
+  }
+
+  const handlePasswordSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setPasswordError(null)
+    setPasswordSuccess(null)
+
+    if (newPassword.length < 6) {
+      setPasswordError('A nova senha deve ter pelo menos 6 caracteres.')
+      return
+    }
+
+    if (newPassword !== confirmPassword) {
+      setPasswordError('As senhas não coincidem.')
+      return
+    }
+
+    if (import.meta.env.VITE_DEV_BYPASS_TOKEN && token && token.startsWith('dev-')) {
+      setPasswordError('Alteração de senha indisponível no modo dev local offline.')
+      return
+    }
+
+    setIsUpdatingPassword(true)
+
+    try {
+      const { error } = await supabase.auth.updateUser({ password: newPassword })
+      if (error) {
+        setPasswordError(error.message)
+      } else {
+        setNewPassword('')
+        setConfirmPassword('')
+        setPasswordSuccess('Senha alterada com sucesso!')
+      }
+    } catch (err: unknown) {
+      setPasswordError(err instanceof Error ? err.message : 'Falha ao alterar a senha.')
+    } finally {
+      setIsUpdatingPassword(false)
     }
   }
 
@@ -178,6 +225,52 @@ export const MyProfileManager: React.FC = () => {
             </div>
           </div>
 
+        <div className={styles.passwordSection}>
+          <h3>Alterar Senha</h3>
+          {passwordError && <div className={styles.errorBox}><AlertTriangle size={16} /><span>{passwordError}</span></div>}
+          {passwordSuccess && <div className={styles.successBox}><CheckCircle2 size={16} /><span>{passwordSuccess}</span></div>}
+
+          <form onSubmit={handlePasswordSubmit} className={styles.form}>
+            <div className={styles.inputGroup}>
+              <label htmlFor="newPassword">
+                <KeyRound size={14} /> Nova Senha
+              </label>
+              <input
+                id="newPassword"
+                type="password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                required
+                minLength={6}
+                placeholder="••••••••"
+                className={styles.input}
+              />
+            </div>
+
+            <div className={styles.inputGroup}>
+              <label htmlFor="confirmPassword">
+                <KeyRound size={14} /> Confirmar Nova Senha
+              </label>
+              <input
+                id="confirmPassword"
+                type="password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                required
+                placeholder="••••••••"
+                className={styles.input}
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={isUpdatingPassword}
+              className={`retro-button ${styles.submitButton}`}
+            >
+              {isUpdatingPassword ? 'Atualizando...' : 'Atualizar Senha'}
+            </button>
+          </form>
+        </div>
           <button
             type="submit"
             disabled={isSubmitting}
