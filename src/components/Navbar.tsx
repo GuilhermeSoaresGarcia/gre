@@ -24,8 +24,7 @@ export const Navbar: React.FC = () => {
 
         <nav className={styles.navLinks}>
           <NavLink
-            to="/"
-            end
+            to="/reviews"
             className={({ isActive }) =>
               `${styles.navLink} ${isActive ? styles.active : ''}`
             }
@@ -73,6 +72,7 @@ export const Navbar: React.FC = () => {
     </header>
   )
 }
+
 
 
 

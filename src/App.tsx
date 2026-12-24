@@ -4,6 +4,7 @@ import { ProtectedRoute } from './components/ProtectedRoute'
 import { Navbar } from './components/Navbar'
 
 // Public Pages
+import { LandingPage } from './pages/LandingPage'
 import { HomePage } from './pages/HomePage'
 import { ReviewDetailPage } from './pages/ReviewDetailPage'
 import { GamesCatalogPage } from './pages/GamesCatalogPage'
@@ -23,7 +24,8 @@ export function App() {
           <Navbar />
           <Routes>
             {/* Public Routes */}
-            <Route path="/" element={<HomePage />} />
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/reviews" element={<HomePage />} />
             <Route path="/reviews/:id" element={<ReviewDetailPage />} />
             <Route path="/games" element={<GamesCatalogPage />} />
             <Route path="/games/:slug" element={<GameDetailPage />} />

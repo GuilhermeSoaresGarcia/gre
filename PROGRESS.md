@@ -29,6 +29,12 @@
 - [x] Verified zero TypeScript or ESLint errors (`npm run lint` & `npm run build`).
 - [x] Verified zero TypeScript or ESLint errors (`npm run lint` & `npm run build`).
 
+- [x] Separated the main landing page (`/`) from the full paginated reviews archive (`/reviews`) in Brazilian Portuguese (`pt-BR`):
+  * Created `LandingPage.tsx` & `LandingPage.module.css` with container width, dark editorial palette, welcome hero card (`ZERADOS & REVISADOS` badge, `h1` heading, 3-sentence editorial welcome paragraph, and action buttons `"Explorar Todas las Análises"` -> `/reviews` and `"Catálogo de Jogos"` -> `/games`), and Recent Reviews Section taking the 3 most recent published reviews with card grid and reviewer link.
+  * Updated routing in `App.tsx` (`path="/"` -> `<LandingPage />`, `path="/reviews"` -> `<HomePage />`).
+  * Updated `Navbar.tsx` so the brand links to `"/"`, `"Análises"` links to `"/reviews"`, and `"Jogos"` links to `"/games"`.
+- [x] Updated `PROGRESS.md` with these changes.
+- [x] Ran `npm run lint` and `npm run build` with zero TypeScript or ESLint errors.
 ## Next Steps
 - [ ] Deploy to Vercel and add Vercel URL to `CORS_ALLOWED_ORIGINS` on Render
 
