@@ -12,6 +12,7 @@ import { GameDetailPage } from './pages/GameDetailPage'
 import { ReviewerProfilePage } from './pages/ReviewerProfilePage'
 import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
+import { ResetPasswordPage } from './pages/ResetPasswordPage'
 
 // Admin Dashboard
 import { AdminDashboardPage } from './pages/AdminDashboardPage'
@@ -32,6 +33,7 @@ export function App() {
             <Route path="/reviewers/:id" element={<ReviewerProfilePage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
 
             {/* Protected Admin Routes */}
             <Route

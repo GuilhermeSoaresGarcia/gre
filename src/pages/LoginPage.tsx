@@ -1,14 +1,17 @@
 import React, { useState } from 'react'
 import { useNavigate, useLocation, Link } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
-import { KeyRound, Mail, Zap, ArrowLeft, AlertCircle, ShieldCheck, UserPlus } from 'lucide-react'
+import { supabase } from '../api/supabase'
+import { KeyRound, Mail, Zap, ArrowLeft, AlertCircle, CheckCircle2, ShieldCheck, UserPlus, HelpCircle } from 'lucide-react'
 import styles from './LoginPage.module.css'
 
 export const LoginPage: React.FC = () => {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [successMessage, setSuccessMessage] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isResetting, setIsResetting] = useState(false)
 
   const { loginWithSupabase, loginAsDevAdmin, loginAsDevUser } = useAuth()
   const navigate = useNavigate()
@@ -23,6 +26,7 @@ export const LoginPage: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError(null)
+    setSuccessMessage(null)
     setIsSubmitting(true)
 
     try {
@@ -52,6 +56,29 @@ export const LoginPage: React.FC = () => {
     }
   }
 
+  const handleResetPassword = async () => {
+    setError(null)
+    setSuccessMessage(null)
+    if (!email.trim()) {
+      setError('Por favor, informe seu endereço de e-mail no campo acima antes de solicitar a recuperação de senha.')
+      return
+    }
+
+    setIsResetting(true)
+    try {
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: `${window.location.origin}/reset-password`,
+      })
+      if (resetError) throw resetError
+      setSuccessMessage('E-mail de recuperação de senha enviado com sucesso! Verifique sua caixa de entrada.')
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Erro ao enviar e-mail de recuperação.'
+      setError(message)
+    } finally {
+      setIsResetting(false)
+    }
+  }
+
   return (
     <main className={styles.loginMain}>
       <div className={styles.loginWrapper}>
@@ -73,6 +100,13 @@ export const LoginPage: React.FC = () => {
             <div className={styles.errorBox}>
               <AlertCircle size={18} />
               <span>{error}</span>
+            </div>
+          )}
+
+          {successMessage && (
+            <div className={styles.successBox}>
+              <CheckCircle2 size={18} />
+              <span>{successMessage}</span>
             </div>
           )}
 
@@ -129,6 +163,18 @@ export const LoginPage: React.FC = () => {
                 required
                 className={styles.input}
               />
+            </div>
+
+            <div className={styles.forgotPasswordContainer}>
+              <button
+                type="button"
+                onClick={handleResetPassword}
+                disabled={isResetting}
+                className={styles.forgotPasswordButton}
+              >
+                <HelpCircle size={13} />
+                {isResetting ? 'Enviando...' : 'Esqueci minha senha'}
+              </button>
             </div>
 
             <button
