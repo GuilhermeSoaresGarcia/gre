@@ -64,7 +64,7 @@ export const Navbar: React.FC = () => {
           ) : (
             <Link to="/login" className={styles.loginLink}>
               <LogIn size={15} />
-              Admin
+              Login
             </Link>
           )}
         </div>
