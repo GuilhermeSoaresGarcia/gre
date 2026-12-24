@@ -35,7 +35,7 @@ export const LoginPage: React.FC = () => {
       await loginWithSupabase(email, password)
       navigate(fromPath, { replace: true })
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Falha ao autenticar com o Supabase.'
+      const message = err instanceof Error ? err.message : 'Falha ao autenticar.'
       setError(message)
     } finally {
       setIsSubmitting(false)
@@ -88,7 +88,7 @@ export const LoginPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleDevLogin}
-                className={styles.devButton}
+                className={'retro-button'}
               >
                 <Zap size={16} />
                 Login Rápido de Dev Admin
@@ -134,9 +134,9 @@ export const LoginPage: React.FC = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className={`retro-button ${styles.submitButton}`}
+              className={'retro-button'}
             >
-              {isSubmitting ? 'Autenticando...' : 'Entrar com Supabase'}
+              {isSubmitting ? 'Autenticando...' : 'Login'}
             </button>
           </form>
 
