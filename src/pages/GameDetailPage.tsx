@@ -97,6 +97,25 @@ export const GameDetailPage: React.FC = () => {
                 </div>
               </div>
             )}
+
+            {reviews.length > 0 ? (() => {
+              const avgRaw = reviews.reduce((sum, r) => sum + (r.rating ?? 0), 0) / reviews.length;
+              const countText = reviews.length === 1 ? '(1 avaliação)' : `(${reviews.length} avaliações)`;
+              return (
+                <div className={styles.metaGroup}>
+                  <span className={styles.metaLabel}>Nota média:</span>
+                  <div className={styles.avgRatingWrapper}>
+                    <StarRating value={Math.round(avgRaw)} showScore={true} />
+                    <span className={styles.avgRatingCount}>{countText}</span>
+                  </div>
+                </div>
+              );
+            })() : (
+              <div className={styles.metaGroup}>
+                <span className={styles.metaLabel}>Nota média:</span>
+                <span className={styles.mutedText}>Sem avaliações ainda</span>
+              </div>
+            )}
           </div>
         </div>
       </div>
