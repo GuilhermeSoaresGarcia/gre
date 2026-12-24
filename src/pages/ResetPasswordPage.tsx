@@ -170,7 +170,7 @@ export const ResetPasswordPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={isSubmitting || Boolean(success)}
-                className={`retro-button ${styles.submitButton}`}
+                className={'retro-button'}
               >
                 {isSubmitting ? 'Atualizando...' : 'Atualizar Senha'}
               </button>
