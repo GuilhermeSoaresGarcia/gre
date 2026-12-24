@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef, startTransition } from 'react'
+import React, { useEffect, useState, useRef, useMemo, startTransition } from 'react'
 import { useAuth } from '../../hooks/useAuth'
 import { reviewsApi, gamesApi, publishersApi, genresApi, platformsApi, playEnvironmentsApi, imagesApi } from '../../api/endpoints'
 import type { Review, Game, PlayEnvironment } from '../../types/api'
@@ -6,7 +6,7 @@ import { StarRating } from '../../components/StarRating'
 import { Pagination } from '../../components/Pagination'
 import { YouTubeEmbed } from '../../components/YouTubeEmbed'
 import { extractYouTubeVideoId } from '../../utils/youtube'
-import { Edit2, Trash2, Check, AlertTriangle, Bold, Italic, Heading2, List, Image as ImageIcon, Video, Eye, Code, Gamepad2 } from 'lucide-react'
+import { Edit2, Trash2, Check, AlertTriangle, Bold, Italic, Heading2, List, Image as ImageIcon, Video, Eye, Code, Gamepad2, Search } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import styles from './ReviewsManager.module.css'
 
@@ -39,17 +39,33 @@ export const ReviewsManager: React.FC = () => {
   const [published, setPublished] = useState<boolean>(false)
   const [isPreviewMode, setIsPreviewMode] = useState<boolean>(false)
   const [isUploadingImage, setIsUploadingImage] = useState<boolean>(false)
+  const [searchTitle, setSearchTitle] = useState<string>('')
   const [currentPage, setCurrentPage] = useState<number>(1)
   const pageSize = 10
 
-  const totalPages = Math.ceil(reviews.length / pageSize)
-  const paginatedReviews = reviews.slice(
+  const filteredReviews = useMemo(() => {
+    if (!searchTitle.trim()) return reviews
+    const query = searchTitle.toLowerCase().trim()
+    return reviews.filter(
+      r =>
+        (r.title && r.title.toLowerCase().includes(query)) ||
+        (r.gameTitle && r.gameTitle.toLowerCase().includes(query))
+    )
+  }, [reviews, searchTitle])
+
+  const totalPages = Math.ceil(filteredReviews.length / pageSize)
+  const paginatedReviews = filteredReviews.slice(
     (currentPage - 1) * pageSize,
     currentPage * pageSize
   )
 
   const handlePageChange = (newPage: number) => {
     setCurrentPage(newPage)
+  }
+
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchTitle(e.target.value)
+    setCurrentPage(1)
   }
 
   const textareaRef = useRef<HTMLTextAreaElement>(null)
@@ -722,6 +738,31 @@ export const ReviewsManager: React.FC = () => {
         <div className={styles.tableHeaderRow}>
           <h3>Todas as Análises ({reviews.length})</h3>
         </div>
+        <div className={styles.searchBarContainer}>
+          <div className={styles.searchInputWrapper}>
+            <Search size={16} className={styles.searchIcon} />
+            <input
+              type="text"
+              value={searchTitle}
+              onChange={handleSearchChange}
+              placeholder="Filtrar análises por título ou jogo..."
+              className={styles.searchInput}
+            />
+            {searchTitle && (
+              <button
+                type="button"
+                onClick={() => setSearchTitle('')}
+                className={styles.clearSearchBtn}
+                title="Limpar"
+              >
+                Limpar
+              </button>
+            )}
+          </div>
+          <div className={styles.searchCounter}>
+            Mostrando {filteredReviews.length} de {reviews.length} análises
+          </div>
+        </div>
         <div className={styles.tableResponsive}>
           <table className={styles.table}>
             <thead>
@@ -738,7 +779,7 @@ export const ReviewsManager: React.FC = () => {
               {paginatedReviews.length === 0 ? (
                 <tr>
                   <td colSpan={6} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '2rem' }}>
-                    Nenhuma análise encontrada.
+                    {reviews.length === 0 ? 'Nenhuma análise encontrada.' : 'Nenhuma análise encontrada com o filtro informado.'}
                   </td>
                 </tr>
               ) : (
