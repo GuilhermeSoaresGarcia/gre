@@ -61,7 +61,7 @@ export const HomePage: React.FC = () => {
             <span>ARQUIVO DE CRÍTICAS RETRÔ & MODERNAS</span>
           </div>
           <p className={styles.heroSubtitle}>
-            Análises imparciais, retrospectivas profundas e registros de ambientes de hardware de jogo.
+            Relação de todos os títulos analisados.
           </p>
         </div>
       </section>

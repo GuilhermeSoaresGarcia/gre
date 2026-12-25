@@ -456,7 +456,7 @@ export const ReviewsManager: React.FC = () => {
         <form onSubmit={handleSubmit} className={styles.form}>
           <div className={styles.formGrid}>
             <div className={styles.gameSearchContainer}>
-              <label>Jogo {published && '*'}</label>
+              <label>Jogo</label>
               <input
                 type="text"
                 value={gameSearchText}
@@ -569,7 +569,7 @@ export const ReviewsManager: React.FC = () => {
             </div>
 
             <div className={styles.inputGroup}>
-              <label>Título da Análise {published && '*'}</label>
+              <label>Título da Análise</label>
               <input
                 type="text"
                 value={title}
