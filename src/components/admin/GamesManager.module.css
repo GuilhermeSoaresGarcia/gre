@@ -501,14 +501,14 @@
 }
 
 .searchInputWrapper {
-  position: relative;
-  display: flex;
+  position: relative;  
   align-items: center;
 }
 
 .searchIcon {
   position: absolute;
   left: 0.85rem;
+  top: 25%;
   color: var(--text-muted);
   pointer-events: none;
 }

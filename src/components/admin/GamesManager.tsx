@@ -473,8 +473,9 @@ export const GamesManager: React.FC = () => {
                   onChange={e => setCoverImageUrl(e.target.value)}
                   placeholder="https://... ou ID de imagem"
                   className={styles.input}
-                /> 
+                />                 
                 <span className={styles.fieldLabel}>ou</span>
+                
                 <label className={styles.uploadBtn}>
                   <ImageIcon size={16} />
                   <span>{isUploadingImage ? 'Enviando...' : 'Enviar Arquivo'}</span>

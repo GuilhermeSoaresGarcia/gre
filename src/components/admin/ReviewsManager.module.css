@@ -23,7 +23,8 @@
   margin: 0;
 }
 
-.errorBox, .successBox {
+.errorBox,
+.successBox {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -44,13 +45,15 @@
   color: #4ade80;
 }
 
-.formCard, .tableCard {
+.formCard,
+.tableCard {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-hairline);
   padding: 1.5rem;
 }
 
-.formCard h3, .tableHeaderRow h3 {
+.formCard h3,
+.tableHeaderRow h3 {
   font-family: var(--font-display);
   font-size: 1.05rem;
   margin: 0 0 1rem 0;
@@ -69,6 +72,12 @@
   gap: 1rem;
 }
 
+.formGrid label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
 .inputGroup {
   display: flex;
   flex-direction: column;
@@ -81,7 +90,8 @@
   font-family: var(--font-mono);
 }
 
-.input, .textarea {
+.input,
+.textarea {
   background-color: var(--bg-elevated);
   border: 1px solid var(--border-hairline);
   color: var(--text-primary);
@@ -96,7 +106,9 @@
   resize: vertical;
 }
 
-.input:focus, .textarea:focus, .markdownTextarea:focus {
+.input:focus,
+.textarea:focus,
+.markdownTextarea:focus {
   border-color: var(--accent-secondary);
 }
 
@@ -161,6 +173,7 @@
 }
 
 .toolBtnLabel {
+  margin-top: -0.5rem;
   background-color: var(--bg-surface);
   border: 1px solid var(--border-hairline);
   color: var(--text-primary);
@@ -172,6 +185,7 @@
   gap: 0.4rem;
   cursor: pointer;
   transition: all 0.15s ease;
+  height: 1.93rem;
 }
 
 .toolBtnLabel:hover {
@@ -244,7 +258,8 @@
   line-height: 1.65;
 }
 
-.markdownBody ul, .markdownBody ol {
+.markdownBody ul,
+.markdownBody ol {
   margin-bottom: 1.25em;
   padding-left: 1.25rem;
 }
@@ -299,7 +314,8 @@ i,
   font-size: 0.88rem;
 }
 
-.table th, .table td {
+.table th,
+.table td {
   padding: 0.75rem 1rem;
   border-bottom: 1px solid var(--border-hairline);
   text-align: left;
@@ -392,6 +408,7 @@ i,
   font-size: 0.75rem;
   color: var(--text-muted);
 }
+
 .gameSearchContainer {
   position: relative;
   display: flex;
@@ -774,13 +791,13 @@ i,
 
 .searchInputWrapper {
   position: relative;
-  display: flex;
   align-items: center;
 }
 
 .searchIcon {
   position: absolute;
   left: 0.85rem;
+  top: 25%;
   color: var(--text-muted);
   pointer-events: none;
 }
@@ -826,5 +843,3 @@ i,
   font-family: var(--font-mono);
   padding-left: 0.1rem;
 }
-
-

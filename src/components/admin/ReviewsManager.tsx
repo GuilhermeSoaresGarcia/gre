@@ -687,7 +687,7 @@ export const ReviewsManager: React.FC = () => {
                 value={content}
                 onChange={e => setContent(e.target.value)}
                 required={published}
-                placeholder="Escreva a análise aqui. Pressione Enter uma vez para criar novos parágrafos formatados com indentação automática..."
+                placeholder="Escreva a análise aqui..."
                 rows={12}
                 className={styles.markdownTextarea}
               />
@@ -715,10 +715,7 @@ export const ReviewsManager: React.FC = () => {
                   </ReactMarkdown>
                 </div>
               </div>
-            )}
-            <span className={styles.editorHint}>
-              💡 Pressionar `Enter` cria novos parágrafos automaticamente com recuo de parágrafo (2em) e espaçamento elegante.
-            </span>
+            )}            
           </div>
 
           <div className={styles.formActions}>
