@@ -225,6 +225,15 @@ export const MyProfileManager: React.FC = () => {
             </div>
           </div>
 
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className={`retro-button ${styles.submitButton}`}
+          >
+            {isSubmitting ? 'Salvando...' : 'Salvar Alterações'}
+          </button>
+        </form>
+
         <div className={styles.passwordSection}>
           <h3>Alterar Senha</h3>
           {passwordError && <div className={styles.errorBox}><AlertTriangle size={16} /><span>{passwordError}</span></div>}
@@ -271,14 +280,6 @@ export const MyProfileManager: React.FC = () => {
             </button>
           </form>
         </div>
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className={`retro-button ${styles.submitButton}`}
-          >
-            {isSubmitting ? 'Salvando...' : 'Salvar Alterações'}
-          </button>
-        </form>
       </div>
     </div>
   )
