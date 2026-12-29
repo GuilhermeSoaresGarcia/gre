@@ -53,10 +53,28 @@
 
 @media (min-width: 820px) {
   .sidebar {
-    position: fixed;
-    top: 7.8rem;
+    position: sticky;
+    top: 7.5rem;
+    align-self: start;
     width: 280px;
     z-index: 10;
+    max-height: calc(100vh - 8.5rem);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-subtle) transparent;
+  }
+
+  .sidebar::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .sidebar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .sidebar::-webkit-scrollbar-thumb {
+    background-color: var(--border-subtle);
+    border-radius: 3px;
   }
 }
 
@@ -67,7 +85,6 @@
 
 @media (min-width: 820px) {
   .rightColumn {
-    margin-left: calc(280px + 1.5rem);
     width: calc(100% - 280px - 1.5rem);
   }
 }
