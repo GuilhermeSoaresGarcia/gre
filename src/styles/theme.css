@@ -1,3 +1,11 @@
+html, body, #root {
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-body);
+}
+
 html {
   font-size: 14px;
 }
@@ -29,6 +37,40 @@ html {
   --pico-primary-border: var(--accent-primary);
   --pico-primary-hover: #93c5fd;
   --pico-primary-hover-background: #93c5fd;
+  --pico-border-color: var(--border-subtle);
+  --pico-font-family: var(--font-body);
+  --pico-font-weight: 400;
+  --pico-typography-spacing-vertical: 0.75rem;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg-base: #f5f5f4;
+  --bg-surface: #ffffff;
+  --bg-elevated: #ececeb;
+  --text-primary: #18181b;
+  --text-muted: #52525b;
+  --accent-primary: #2563eb;
+  --accent-secondary: #3b82f6;
+  --accent-score: #ca8a04;
+  --border-subtle: #d4d4d8;
+  --shadow-hard: none;
+  --radius-sm: 6px;
+  --font-display: 'Inter', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* Overwrite Pico CSS variables for compact light editorial integration */
+  --pico-background-color: var(--bg-base);
+  --pico-card-background-color: var(--bg-surface);
+  --pico-card-section-background-color: var(--bg-elevated);
+  --pico-color: var(--text-primary);
+  --pico-muted-color: var(--text-muted);
+  --pico-primary: var(--accent-primary);
+  --pico-primary-background: var(--accent-primary);
+  --pico-primary-border: var(--accent-primary);
+  --pico-primary-hover: #1d4ed8;
+  --pico-primary-hover-background: #1d4ed8;
   --pico-border-color: var(--border-subtle);
   --pico-font-family: var(--font-body);
   --pico-font-weight: 400;

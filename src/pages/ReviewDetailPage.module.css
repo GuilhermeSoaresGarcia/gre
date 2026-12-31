@@ -4,6 +4,7 @@
   margin: 0 auto;
   padding: 1rem 1.5rem;
   box-sizing: border-box;
+  background-color: var(--bg-base);
 }
 
 .navBackWrapper {
@@ -288,6 +289,7 @@
   line-height: 1.25;
   letter-spacing: -0.02em;
   text-align: left;
+  color: var(--text-primary);
 }
 
 .articleSubtitle {

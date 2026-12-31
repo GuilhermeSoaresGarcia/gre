@@ -1,13 +1,26 @@
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { resolveApiUrl, getUserAvatarUrl } from '../api/endpoints'
-import { LogIn, Library, BookOpen, User } from 'lucide-react'
+import { LogIn, Library, BookOpen, User, Sun, Moon } from 'lucide-react'
 import styles from './Navbar.module.css'
 import zr_logo from '../assets/zr_logo.png'
 
 export const Navbar: React.FC = () => {
   const { isAuthenticated, userProfile } = useAuth()
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    const saved = localStorage.getItem('theme')
+    return (saved === 'light' || saved === 'dark') ? saved : 'dark'
+  })
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme)
+    localStorage.setItem('theme', theme)
+  }, [theme])
+
+  const toggleTheme = () => {
+    setTheme(prev => (prev === 'dark' ? 'light' : 'dark'))
+  }
 
   const avatarSrc = userProfile?.avatarUrl
     ? resolveApiUrl(userProfile.avatarUrl)
@@ -44,6 +57,21 @@ export const Navbar: React.FC = () => {
         </nav>
 
         <div className={styles.navActions}>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={theme === 'light'}
+            aria-label="Alternar tema claro/escuro"
+            onClick={toggleTheme}
+            className={styles.themeToggle}
+          >
+            <span className={styles.themeToggleTrack}>
+              <span className={styles.themeToggleThumb}>
+                {theme === 'light' ? <Sun size={13} /> : <Moon size={13} />}
+              </span>
+            </span>
+          </button>
+
           {isAuthenticated ? (
             <div className={styles.authGroup}>
               {userProfile && (

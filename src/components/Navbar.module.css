@@ -142,6 +142,50 @@
   white-space: nowrap;
 }
 
+.themeToggle {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.themeToggleTrack {
+  width: 44px;
+  height: 24px;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  padding: 2px;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.themeToggle:hover .themeToggleTrack {
+  border-color: var(--text-muted);
+}
+
+.themeToggleThumb {
+  width: 18px;
+  height: 18px;
+  background-color: var(--text-primary);
+  color: var(--bg-base);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateX(0);
+  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+[data-theme="light"] .themeToggleThumb,
+html[data-theme="light"] .themeToggleThumb {
+  transform: translateX(20px);
+}
+
 
 
 
