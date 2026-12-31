@@ -4,7 +4,7 @@ import { reviewsApi, gamesApi, genresApi, platformsApi, getImageUrl, resolveApiU
 import type { Review, Game } from '../types/api'
 import { StarRating } from '../components/StarRating'
 import { Pagination } from '../components/Pagination'
-import { Gamepad2, Calendar, Sparkles, BookOpen, User } from 'lucide-react'
+import { Gamepad2, Sparkles, BookOpen, User } from 'lucide-react'
 import styles from './HomePage.module.css'
 
 export const HomePage: React.FC = () => {
@@ -41,8 +41,14 @@ export const HomePage: React.FC = () => {
   const gameMap = new Map<number, Game>()
   games.forEach((game) => gameMap.set(game.id, game))
 
-  const totalPages = Math.ceil(reviews.length / pageSize)
-  const paginatedReviews = reviews.slice(
+  const sortedReviews = [...reviews].sort((a, b) => {
+    const dateA = new Date(a.publishedAt || a.createdAt || 0).getTime()
+    const dateB = new Date(b.publishedAt || b.createdAt || 0).getTime()
+    return dateB - dateA
+  })
+
+  const totalPages = Math.ceil(sortedReviews.length / pageSize)
+  const paginatedReviews = sortedReviews.slice(
     (currentPage - 1) * pageSize,
     currentPage * pageSize
   )
@@ -150,14 +156,6 @@ export const HomePage: React.FC = () => {
                               authorContent
                             )
                           })()}
-                        </div>
-                        <div className={styles.footerRight}>
-                          {review.publishedAt && (
-                            <span className={styles.dateReadout}>
-                              <Calendar size={13} />
-                              {new Date(review.publishedAt).toLocaleDateString('pt-BR')}
-                            </span>
-                          )}
                         </div>
                       </div>
                     </div>

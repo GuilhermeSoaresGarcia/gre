@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { reviewsApi, gamesApi, getImageUrl, resolveApiUrl, getUserAvatarUrl } from '../api/endpoints'
 import type { Review, Game } from '../types/api'
 import { StarRating } from '../components/StarRating'
-import { Gamepad2, Calendar, Sparkles, BookOpen, User, ArrowRight, Library } from 'lucide-react'
+import { Gamepad2, Sparkles, BookOpen, User, ArrowRight, Library } from 'lucide-react'
 import styles from './LandingPage.module.css'
 import zr_logo from '../assets/zr_logo.png'
 
@@ -37,8 +37,8 @@ export const LandingPage: React.FC = () => {
 
   const recentReviews = [...reviews]
     .sort((a, b) => {
-      const dateA = a.createdAt ? new Date(a.createdAt).getTime() : a.id
-      const dateB = b.createdAt ? new Date(b.createdAt).getTime() : b.id
+      const dateA = new Date(a.publishedAt || a.createdAt || 0).getTime()
+      const dateB = new Date(b.publishedAt || b.createdAt || 0).getTime()
       return dateB - dateA
     })
     .slice(0, 3)
@@ -165,14 +165,6 @@ export const LandingPage: React.FC = () => {
                             authorContent
                           )
                         })()}
-                      </div>
-                      <div className={styles.footerRight}>
-                        {review.publishedAt && (
-                          <span className={styles.dateReadout}>
-                            <Calendar size={13} />
-                            {new Date(review.publishedAt).toLocaleDateString('pt-BR')}
-                          </span>
-                        )}
                       </div>
                     </div>
                   </div>

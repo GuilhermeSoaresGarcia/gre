@@ -135,12 +135,7 @@ export const GameDetailPage: React.FC = () => {
             {reviews.map((review) => (
               <article key={review.id} className={`retro-card ${styles.reviewCard}`}>
                 <div className={styles.reviewCardTop}>
-                  <StarRating value={review.rating} showScore={true} />
-                  {review.publishedAt && (
-                    <span className={styles.reviewDate}>
-                      {new Date(review.publishedAt).toLocaleDateString('pt-BR')}
-                    </span>
-                  )}
+                  <StarRating value={review.rating} showScore={true} />                 
                 </div>
 
                 <h3 className={styles.reviewTitle}>

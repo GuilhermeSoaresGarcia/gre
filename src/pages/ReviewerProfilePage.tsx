@@ -4,7 +4,7 @@ import { reviewsApi, gamesApi, getImageUrl, resolveApiUrl, getUserAvatarUrl } fr
 import type { Review, Game } from '../types/api'
 import { StarRating } from '../components/StarRating'
 import { Pagination } from '../components/Pagination'
-import { ArrowLeft, Gamepad2, Calendar, BookOpen, User } from 'lucide-react'
+import { ArrowLeft, Gamepad2, BookOpen, User } from 'lucide-react'
 import styles from './ReviewerProfilePage.module.css'
 
 export const ReviewerProfilePage: React.FC = () => {
@@ -54,8 +54,14 @@ export const ReviewerProfilePage: React.FC = () => {
     ? getUserAvatarUrl(Number(id))
     : null
 
-  const totalPages = Math.ceil(reviews.length / pageSize)
-  const paginatedReviews = reviews.slice(
+  const sortedReviews = [...reviews].sort((a, b) => {
+    const dateA = new Date(a.publishedAt || a.createdAt || 0).getTime()
+    const dateB = new Date(b.publishedAt || b.createdAt || 0).getTime()
+    return dateB - dateA
+  })
+
+  const totalPages = Math.ceil(sortedReviews.length / pageSize)
+  const paginatedReviews = sortedReviews.slice(
     (currentPage - 1) * pageSize,
     currentPage * pageSize
   )
@@ -182,14 +188,6 @@ export const ReviewerProfilePage: React.FC = () => {
                             </div>
                             <span className={styles.authorChipText}>Por: {authorUsername}</span>
                           </div>
-                        </div>
-                        <div className={styles.footerRight}>
-                          {review.publishedAt && (
-                            <span className={styles.dateReadout}>
-                              <Calendar size={13} />
-                              {new Date(review.publishedAt).toLocaleDateString('pt-BR')}
-                            </span>
-                          )}
                         </div>
                       </div>
                     </div>

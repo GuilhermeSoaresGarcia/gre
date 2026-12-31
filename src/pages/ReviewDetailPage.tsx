@@ -150,9 +150,9 @@ export const ReviewDetailPage: React.FC = () => {
             <header className={styles.articleHeader}>
               <div className={styles.headerTopRow}>
                 <StarRating value={review.rating} showScore={true} />
-                {(review.publishedAt || review.createdAt || review.updatedAt) && (
+                {(review.publishedAt || review.createdAt) && (
                   <span className={styles.publishedDate}>
-                    Publicado em {new Date(review.publishedAt || review.createdAt || review.updatedAt || '').toLocaleDateString('pt-BR')}
+                    Publicado em {new Date(review.publishedAt || review.createdAt || '').toLocaleDateString('pt-BR')}
                   </span>
                 )}
               </div>
@@ -168,9 +168,6 @@ export const ReviewDetailPage: React.FC = () => {
                   ? getUserAvatarUrl(review.authorId)
                   : null
                 const authorName = review.authorUsername || 'Equipe'
-                const formattedDate = review.publishedAt
-                  ? ` • Publicado em ${new Date(review.publishedAt).toLocaleDateString('pt-BR')}`
-                  : ''
 
                 const authorBoxContent = (
                   <div className={styles.authorBar}>
@@ -187,7 +184,7 @@ export const ReviewDetailPage: React.FC = () => {
                     </div>
                     <div className={styles.authorBarRight}>
                       <div className={styles.authorBarMetaLine}>
-                        Por: <strong>{authorName}</strong>{formattedDate}
+                        Por: <strong>{authorName}</strong>
                       </div>
                       {review.authorBio && (
                         <p className={styles.authorBarBio}>{review.authorBio}</p>
